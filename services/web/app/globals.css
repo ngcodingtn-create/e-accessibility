@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+/* Neutral paper, dark ink, one accent. Dark values follow the system setting. */
+:root {
+  color-scheme: light dark;
+  --paper: #f6f4ef;
+  --surface: #fdfcfa;
+  --tint: #ebe7dd;
+  --ink: #1d1c1a;
+  --muted: #5f5c55;
+  --line: #d9d5ca;
+  --accent: #0b5d51;
+  --accent-ink: #ffffff;
+  --notice-bg: #f5ecd3;
+  --notice-ink: #5c4300;
+  --error: #a1271d;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #171614;
+    --surface: #1f1e1b;
+    --tint: #2a2824;
+    --ink: #ece9e2;
+    --muted: #a8a49b;
+    --line: #3a3832;
+    --accent: #74c9b8;
+    --accent-ink: #0c1f1b;
+    --notice-bg: #352d17;
+    --notice-ink: #ecd493;
+    --error: #f2948b;
+  }
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-tint: var(--tint);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-notice-bg: var(--notice-bg);
+  --color-notice-ink: var(--notice-ink);
+  --color-error: var(--error);
+  /* Latin letters come from IBM Plex Sans, Arabic letters fall through to IBM Plex Sans Arabic.
+     The two families are named directly first: the next/font variables can carry an Arial-based
+     stand-in right after each family, and that stand-in would take the Arabic letters. */
+  --font-sans:
+    "IBM Plex Sans", "IBM Plex Sans Arabic", var(--font-plex), var(--font-plex-arabic), system-ui, "Segoe UI", Tahoma,
+    Arial, sans-serif;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.75; /* Arabic letters need more room than Latin ones */
+}
+
+/* One visible focus style for keyboard users, everywhere. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .searching-dot {
+    animation: searching 1.2s ease-in-out infinite;
+  }
+}
+
+@keyframes searching {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}

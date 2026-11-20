@@ -1,0 +1,190 @@
+{
+  "_comment": "Vocabulary only, never procedure facts. `terms` are the ways people write a thing (Derja, Arabizi, French, formal Arabic). When one of them appears in a question, `expansions` (formal Arabic + French names used by official pages) are added as extra search queries. Matching ignores accents, diacritics and the Arabic definite article.",
+  "entries": [
+    {
+      "id": "passport",
+      "terms": ["باسبور", "بسبور", "پاسپور", "passeport", "passport", "paspor", "baspor", "passpor", "basbor", "jawaz", "jawez", "jawaz safar", "جواز", "جواز سفر", "جواز السفر"],
+      "expansions": ["جواز السفر", "passeport"]
+    },
+    {
+      "id": "cin",
+      "terms": ["لاكارط", "لاكارت", "لا كارط", "كارط", "la carte", "lacarte", "karta", "carta", "cin", "c.i.n", "carte d'identité", "carte identité", "carte d'identité nationale", "carte nationale d'identité", "bita9et ta3rif", "bita9a ta3rif", "bitaket taarif", "بطاقة التعريف", "بطاقة تعريف", "بطاقة التعريف الوطنية", "بطاقة الهوية"],
+      "expansions": ["بطاقة التعريف الوطنية", "carte d'identité nationale"]
+    },
+    {
+      "id": "birth_certificate",
+      "terms": ["مضمون", "madhmoun", "madhmoun wilada", "mathmoun", "madmoun", "extrait", "extrait de naissance", "acte de naissance", "مضمون ولادة", "مضمون الولادة", "شهادة ميلاد", "شهادة ولادة", "madhmoun wileda"],
+      "expansions": ["مضمون ولادة", "extrait de naissance"]
+    },
+    {
+      "id": "bulletin_3",
+      "terms": ["بطاقة عدد 3", "البطاقة عدد 3", "بطاقة عدد3", "b3", "bulletin 3", "bulletin n 3", "bulletin numero 3", "bulletin n°3", "casier", "casier judiciaire", "extrait de casier judiciaire", "bita9a 3adad 3", "bita9a 3dad 3", "بطاقة السوابق العدلية", "السوابق العدلية", "سوابق عدلية"],
+      "expansions": ["بطاقة السوابق العدلية", "بطاقة عدد 3", "casier judiciaire bulletin n°3"]
+    },
+    {
+      "id": "driving_licence",
+      "terms": ["permis", "permi", "برمي", "بارمي", "البرمي", "permis de conduire", "ro5sa", "rokhsa", "ro5set sya9a", "rokhset siyaka", "رخصة سياقة", "رخصة السياقة", "رخصة سواقة", "رخصة قيادة"],
+      "expansions": ["رخصة السياقة", "permis de conduire"]
+    },
+    {
+      "id": "vehicle_registration",
+      "terms": ["carte grise", "كارط قريز", "كارت قريز", "كارط غريز", "karta griz", "cart griz", "البطاقة الرمادية", "بطاقة رمادية", "شهادة تسجيل عربة", "شهادة تسجيل سيارة", "certificat d'immatriculation"],
+      "expansions": ["البطاقة الرمادية شهادة تسجيل العربة", "carte grise certificat d'immatriculation"]
+    },
+    {
+      "id": "technical_inspection",
+      "terms": ["visite technique", "فيزيت", "الفيزيت", "vizit", "الفحص الفني", "فحص فني", "contrôle technique"],
+      "expansions": ["الفحص الفني للعربات", "visite technique"]
+    },
+    {
+      "id": "road_tax",
+      "terms": ["vignette", "فينيات", "الفينيات", "vinyet", "معلوم الجولان", "معلوم جولان", "taxe de circulation"],
+      "expansions": ["معلوم الجولان", "taxe de circulation vignette"]
+    },
+    {
+      "id": "cnss",
+      "terms": ["cnss", "c.n.s.s", "السينيساس", "سينيساس", "الكنس", "الضمان الاجتماعي", "ضمان اجتماعي", "الصندوق الوطني للضمان الاجتماعي", "sécurité sociale", "caisse nationale de sécurité sociale"],
+      "expansions": ["الصندوق الوطني للضمان الاجتماعي", "caisse nationale de sécurité sociale CNSS"]
+    },
+    {
+      "id": "cnam",
+      "terms": ["cnam", "c.n.a.m", "الكنام", "كنام", "assurance maladie", "التأمين على المرض", "تأمين على المرض", "الصندوق الوطني للتأمين على المرض", "caisse nationale d'assurance maladie"],
+      "expansions": ["الصندوق الوطني للتأمين على المرض", "caisse nationale d'assurance maladie CNAM"]
+    },
+    {
+      "id": "cnrps",
+      "terms": ["cnrps", "c.n.r.p.s", "الصندوق الوطني للتقاعد والحيطة الاجتماعية", "caisse nationale de retraite et de prévoyance sociale"],
+      "expansions": ["الصندوق الوطني للتقاعد والحيطة الاجتماعية", "caisse nationale de retraite et de prévoyance sociale CNRPS"]
+    },
+    {
+      "id": "care_card",
+      "terms": ["carnet de soins", "كارني", "الكارني", "karni", "carte de soins", "بطاقة علاج", "بطاقة العلاج", "دفتر علاج", "دفتر العلاج"],
+      "expansions": ["بطاقة العلاج", "carte de soins"]
+    },
+    {
+      "id": "retirement",
+      "terms": ["retraite", "روتريت", "الروتريت", "retret", "pension", "pension de retraite", "ta9a3od", "takaod", "تقاعد", "التقاعد", "جراية", "جراية التقاعد", "جراية تقاعد"],
+      "expansions": ["جراية التقاعد", "pension de retraite"]
+    },
+    {
+      "id": "grant",
+      "terms": ["bourse", "بورس", "البورس", "bours", "men7a", "menha", "منحة", "المنحة", "منحة جامعية", "bourse universitaire"],
+      "expansions": ["منحة", "bourse"]
+    },
+    {
+      "id": "taxes",
+      "terms": ["impôts", "impôt", "لامبو", "الامبو", "lampo", "fisc", "ضرائب", "الضرائب", "ضريبة", "أداءات", "الأداءات", "adaat", "جباية", "الجباية", "القباضة", "قباضة المالية", "recette des finances", "déclaration fiscale", "تصريح جبائي", "التصريح الجبائي"],
+      "expansions": ["الأداءات الضريبة التصريح الجبائي", "impôts déclaration fiscale"]
+    },
+    {
+      "id": "tax_stamp",
+      "terms": ["timbre", "timbre fiscal", "تنبري", "التنبري", "طنبري", "tanbri", "tambri", "طابع جبائي", "الطابع الجبائي", "معلوم الطابع"],
+      "expansions": ["طابع جبائي", "timbre fiscal"]
+    },
+    {
+      "id": "business_registration",
+      "terms": ["patente", "باتيندة", "الباتيندة", "باتينده", "batinda", "patinda", "التصريح بالوجود", "تصريح بالوجود", "déclaration d'existence", "matricule fiscal", "معرف جبائي", "المعرف الجبائي"],
+      "expansions": ["التصريح بالوجود المعرف الجبائي", "déclaration d'existence matricule fiscal"]
+    },
+    {
+      "id": "company_register",
+      "terms": ["registre de commerce", "registre du commerce", "rne", "r.n.e", "السجل التجاري", "سجل تجاري", "السجل الوطني للمؤسسات", "registre national des entreprises"],
+      "expansions": ["السجل الوطني للمؤسسات", "registre national des entreprises"]
+    },
+    {
+      "id": "residence_certificate",
+      "terms": ["certificat de résidence", "attestation de résidence", "شهادة إقامة", "شهادة الإقامة", "شهادة سكنى", "chhedet i9ama", "chahadet i9ama", "chhedet soukna"],
+      "expansions": ["شهادة إقامة", "certificat de résidence"]
+    },
+    {
+      "id": "residence_permit",
+      "terms": ["carte de séjour", "titre de séjour", "بطاقة إقامة", "بطاقة الإقامة", "كارت سيجور", "carte sejour"],
+      "expansions": ["بطاقة إقامة", "carte de séjour"]
+    },
+    {
+      "id": "nationality_certificate",
+      "terms": ["certificat de nationalité", "شهادة الجنسية", "شهادة جنسية", "chhedet jinsiya", "chahadet jensia"],
+      "expansions": ["شهادة الجنسية", "certificat de nationalité"]
+    },
+    {
+      "id": "marriage",
+      "terms": ["contrat de mariage", "acte de mariage", "mariage", "صداق", "الصداق", "sda9", "sdak", "عقد زواج", "عقد الزواج", "عقد قران", "3a9d zwej", "3a9d zawej", "رسم زواج", "مضمون زواج"],
+      "expansions": ["عقد الزواج", "contrat de mariage"]
+    },
+    {
+      "id": "death_certificate",
+      "terms": ["acte de décès", "extrait de décès", "certificat de décès", "مضمون وفاة", "مضمون الوفاة", "شهادة وفاة", "madhmoun wafet", "madhmoun wfet"],
+      "expansions": ["مضمون وفاة", "extrait de décès"]
+    },
+    {
+      "id": "family_book",
+      "terms": ["livret de famille", "livret familial", "دفتر عائلي", "الدفتر العائلي", "daftar 3a2ili", "daftar 3ayli"],
+      "expansions": ["الدفتر العائلي", "livret de famille"]
+    },
+    {
+      "id": "signature_legalisation",
+      "terms": ["légalisation", "légalisation de signature", "legalisé", "ليقاليزي", "ليڨاليزي", "تعريف بالإمضاء", "التعريف بالإمضاء", "تعريف بالامضاء", "ta3rif bil imdha", "ta3rif bel emdha", "ta3rif b imdha"],
+      "expansions": ["التعريف بالإمضاء", "légalisation de signature"]
+    },
+    {
+      "id": "certified_copy",
+      "terms": ["copie conforme", "copie certifiée conforme", "كوبي كونفورم", "copie conform", "نسخة مطابقة للأصل", "مطابقة للأصل", "الإشهاد بمطابقة النسخ لأصولها", "nos5a motab9a lel asl"],
+      "expansions": ["الإشهاد بمطابقة النسخ للأصل", "copie certifiée conforme"]
+    },
+    {
+      "id": "municipality",
+      "terms": ["municipalité", "commune", "mairie", "baladia", "baladiya", "baladya", "بلدية", "البلدية"],
+      "expansions": ["البلدية", "municipalité commune"]
+    },
+    {
+      "id": "post_office",
+      "terms": ["la poste", "bureau de poste", "بوسطة", "البوسطة", "bousta", "bosta", "البريد", "مكتب البريد", "مكتب بريد", "البريد التونسي"],
+      "expansions": ["البريد التونسي مكتب البريد", "la poste tunisienne"]
+    },
+    {
+      "id": "employment",
+      "terms": ["chômage", "chomeur", "شوماج", "الشوماج", "chomage", "بطالة", "البطالة", "بطال", "bureau d'emploi", "bureau de l'emploi", "مكتب التشغيل", "مكتب تشغيل", "عروض الشغل"],
+      "expansions": ["مكتب التشغيل والعمل المستقل طالب شغل", "bureau de l'emploi demandeur d'emploi"]
+    },
+    {
+      "id": "building_permit",
+      "terms": ["permis de bâtir", "permis de construire", "autorisation de bâtir", "رخصة بناء", "رخصة البناء", "ro5set bine", "rokhset bina"],
+      "expansions": ["رخصة البناء", "permis de bâtir"]
+    },
+    {
+      "id": "disability_card",
+      "terms": ["carte handicap", "carte d'handicapé", "carte de handicap", "بطاقة إعاقة", "بطاقة الإعاقة", "بطاقة معاق", "handicap"],
+      "expansions": ["بطاقة إعاقة", "carte de handicap"]
+    },
+    {
+      "id": "required_documents",
+      "terms": ["وراق", "أوراق", "الأوراق", "awra9", "wra9", "awrak", "papiers", "papier", "pièces", "pièces à fournir", "documents", "dossier", "دوسي", "الدوسي", "dossi", "وثائق", "الوثائق", "الوثائق المطلوبة"],
+      "expansions": ["الوثائق المطلوبة", "pièces à fournir"]
+    },
+    {
+      "id": "fees",
+      "terms": ["قداش", "بقداش", "9adech", "9adeh", "9addech", "b9adech", "b9adeh", "kadech", "combien", "prix", "tarif", "frais", "coût", "سوم", "السوم", "soum", "فلوس", "flous", "معلوم", "المعلوم", "المعاليم", "تكلفة"],
+      "expansions": ["المعاليم", "tarif frais"]
+    },
+    {
+      "id": "deadline",
+      "terms": ["وقتاش", "wa9tech", "wa9teh", "waktech", "قداش وقت", "9adech wa9t", "délai", "délais", "combien de temps", "آجال", "الآجال", "أجل"],
+      "expansions": ["آجال الحصول على الخدمة", "délai"]
+    },
+    {
+      "id": "where",
+      "terms": ["وين", "win", "وين نمشي", "win nemchi", "مكان الإيداع", "مكان إيداع الملف", "ou deposer le dossier", "lieu de dépôt"],
+      "expansions": ["مكان إيداع الملف", "lieu de dépôt du dossier"]
+    },
+    {
+      "id": "renewal",
+      "terms": ["renouvellement", "renouveler", "تجديد", "نجدد", "tajdid", "njaded", "njadded"],
+      "expansions": ["تجديد", "renouvellement"]
+    },
+    {
+      "id": "lost_document",
+      "terms": ["perte", "perdu", "perdue", "ضاع", "ضاعت", "ضاعتلي", "ضيعت", "dha3", "dha3et", "dhaya3t", "ضياع", "فقدان", "سرقة"],
+      "expansions": ["ضياع فقدان", "perte"]
+    }
+  ]
+}
