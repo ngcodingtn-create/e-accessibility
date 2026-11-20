@@ -1,6 +1,6 @@
 "use client";
 
-import { useChat } from "@ai-sdk/react";
+import { Chat, useChat } from "@ai-sdk/react";
 import type { UIMessage } from "ai";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AssistantMessage, Thinking, UserMessage } from "./ui/answer";
@@ -41,17 +41,35 @@ export default function Page() {
       .catch(() => setHealth(null));
   }, []);
 
-  const active = conversations.find((c) => c.id === activeId);
-
   const persist = useCallback((id: string, messages: UIMessage[]) => {
     if (messages.length === 0) return;
     setConversations((list) => {
+      const old = list.find((c) => c.id === id);
+      // Same messages as already saved (e.g. just reopened): keep its place in the list.
+      if (old && old.messages === messages) return list;
       const rest = list.filter((c) => c.id !== id);
       const next = [{ id, title: titleOf(messages), updatedAt: Date.now(), messages }, ...rest];
       saveConversations(next);
       return next;
     });
   }, []);
+
+  // One live Chat per conversation, kept here rather than inside the chat view. Switching conversations
+  // used to unmount the view, and the SDK stops an unmounted chat: an answer still streaming was lost.
+  // Now it keeps streaming in the background and is saved when it finishes.
+  const [chats] = useState(() => new Map<string, Chat<UIMessage>>());
+  const chatFor = (id: string): Chat<UIMessage> => {
+    let chat = chats.get(id);
+    if (!chat) {
+      chat = new Chat<UIMessage>({
+        id,
+        messages: conversations.find((c) => c.id === id)?.messages ?? [],
+        onFinish: ({ messages }) => persist(id, messages),
+      });
+      chats.set(id, chat);
+    }
+    return chat;
+  };
 
   function startNew(question?: string) {
     setActiveId(newId());
@@ -61,6 +79,8 @@ export default function Page() {
   }
 
   function remove(id: string) {
+    chats.get(id)?.stop();
+    chats.delete(id);
     setConversations((list) => {
       const next = list.filter((c) => c.id !== id);
       saveConversations(next);
@@ -145,7 +165,7 @@ export default function Page() {
           <ChatPane
             key={activeId}
             id={activeId}
-            initial={active?.messages ?? []}
+            chat={chatFor(activeId)}
             hello={hello}
             model={health?.llm_model ?? "gemini-3.5-flash"}
             pending={pending}
@@ -160,7 +180,7 @@ export default function Page() {
 
 type PaneProps = {
   id: string;
-  initial: UIMessage[];
+  chat: Chat<UIMessage>;
   hello: string;
   model: string;
   pending: string | null;
@@ -168,8 +188,8 @@ type PaneProps = {
   onSave: (id: string, messages: UIMessage[]) => void;
 };
 
-function ChatPane({ id, initial, hello, model, pending, onPendingUsed, onSave }: PaneProps) {
-  const { messages, sendMessage, status, stop, regenerate, error } = useChat({ id, messages: initial });
+function ChatPane({ id, chat, hello, model, pending, onPendingUsed, onSave }: PaneProps) {
+  const { messages, sendMessage, status, stop, regenerate, error } = useChat({ chat });
   const [input, setInput] = useState("");
   const scroller = useRef<HTMLDivElement>(null);
   const stick = useRef(true);
@@ -186,9 +206,18 @@ function ChatPane({ id, initial, hello, model, pending, onPendingUsed, onSave }:
     }
   }, [pending, status, messages.length, sendMessage, onPendingUsed]);
 
-  // Save when an answer is complete (and once more if the reader stops it half-way).
+  // Save as the answer arrives (at most every 600 ms), so a reload or a closed tab loses nothing.
+  // A finished answer is saved at once; the Chat's onFinish also saves answers that end in the background.
+  const lastSave = useRef(0);
   useEffect(() => {
-    if (status === "ready" || status === "error") onSave(id, messages);
+    if (messages.length === 0) return;
+    const settled = status === "ready" || status === "error";
+    const wait = settled ? 0 : Math.max(0, 600 - (Date.now() - lastSave.current));
+    const timer = setTimeout(() => {
+      lastSave.current = Date.now();
+      onSave(id, messages);
+    }, wait);
+    return () => clearTimeout(timer);
   }, [status, id, messages, onSave]);
 
   // Follow the stream while the reader is at the bottom; let them scroll back up freely.
@@ -281,6 +310,19 @@ function ChatPane({ id, initial, hello, model, pending, onPendingUsed, onSave }:
             ),
           )}
           {status === "submitted" && last?.role === "user" ? <Thinking /> : null}
+          {/* A saved question whose answer never arrived (tab closed, network cut): offer to ask again. */}
+          {status === "ready" && last?.role === "user" ? (
+            <div className="flex flex-wrap items-center gap-3 text-[0.85rem] text-muted">
+              <span>الإجابة ما وصلتش.</span>
+              <button
+                type="button"
+                onClick={() => regenerate()}
+                className="cursor-pointer rounded-full px-3 py-0.5 text-ink ring-1 ring-line-2 hover:bg-hover"
+              >
+                إسأل من جديد
+              </button>
+            </div>
+          ) : null}
           {status === "error" ? (
             <div role="alert" className="flex flex-wrap items-center gap-3 text-[0.85rem] text-error">
               <span>صار مشكل وما نجّمناش نجاوبو.</span>
