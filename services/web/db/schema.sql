@@ -31,3 +31,29 @@ CREATE INDEX IF NOT EXISTS chunks_embedding_idx ON chunks USING hnsw (embedding 
 CREATE INDEX IF NOT EXISTS chunks_procedure_id_idx ON chunks (procedure_id);
 
 CREATE INDEX IF NOT EXISTS chunks_source_idx ON chunks (source);
+
+-- Conversations. `owner` is the anonymous id in the browser's derja_uid cookie (no accounts yet):
+-- a browser sees only its own conversations.
+CREATE TABLE IF NOT EXISTS conversations (
+  id          text PRIMARY KEY,
+  owner       text NOT NULL,
+  title       text NOT NULL DEFAULT '',
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  updated_at  timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS conversations_owner_updated_idx ON conversations (owner, updated_at DESC);
+
+-- One row per chat message, in the AI SDK's UIMessage shape (parts include the search results,
+-- so the sources show again when a conversation is reopened).
+CREATE TABLE IF NOT EXISTS messages (
+  conversation_id text NOT NULL REFERENCES conversations (id) ON DELETE CASCADE,
+  id              text NOT NULL,
+  position        int NOT NULL,
+  role            text NOT NULL CHECK (role IN ('user', 'assistant', 'system')),
+  parts           jsonb NOT NULL,
+  created_at      timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (conversation_id, id)
+);
+
+CREATE INDEX IF NOT EXISTS messages_conversation_position_idx ON messages (conversation_id, position);

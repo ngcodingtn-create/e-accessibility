@@ -28,6 +28,8 @@ async function main() {
   }
 
   const [row] = await sql.query("SELECT count(*)::int AS chunks, count(embedding)::int AS embedded FROM chunks");
+  const [conv] = await sql.query("SELECT (SELECT count(*)::int FROM conversations) AS conversations, (SELECT count(*)::int FROM messages) AS messages");
+  console.log(`Conversations: ${conv.conversations}, messages: ${conv.messages}.`);
   console.log(`Schema ready: ${statements.length} statements. Table chunks has ${row.chunks} rows (${row.embedded} with a vector).`);
   if (row.chunks === 0) console.log("Next: npm run ingest");
 }
