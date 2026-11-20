@@ -1,7 +1,7 @@
 # Project site
 
 Next.js (App Router, static export), published to GitHub Pages at
-https://ngcodingtn-create.github.io/e-accesibility/
+https://ngcodingtn-create.github.io/e-accessibility/
 
 ## Edit
 
@@ -19,4 +19,4 @@ npm run dev        # http://localhost:3010
 
 ## Deploy
 
-Every push to `main` that changes `site/` runs `.github/workflows/pages.yml`, which builds with `PAGES_BASE_PATH=/e-accesibility` and deploys `out/`. In the repository settings, Pages → Source must be set to **GitHub Actions**.
+Every push to `main` that changes `site/` runs `.github/workflows/pages.yml`, which builds with `PAGES_BASE_PATH=/e-accessibility` and deploys `out/`. In the repository settings, Pages → Source must be set to **GitHub Actions**.

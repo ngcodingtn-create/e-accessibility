@@ -3,6 +3,7 @@ import {
   convertToModelMessages,
   createUIMessageStreamResponse,
   isStepCount,
+  smoothStream,
   streamText,
   toUIMessageStream,
   tool,
@@ -134,6 +135,9 @@ export async function POST(req: Request) {
     tools,
     stopWhen: isStepCount(4),
     abortSignal: req.signal,
+    // Word-by-word delivery: Gemini sends text in large bursts, which reads as jumpy on screen.
+    // Intl.Segmenter splits Arabic words correctly; 8 ms keeps it fast.
+    experimental_transform: smoothStream({ delayInMs: 8, chunking: new Intl.Segmenter("ar", { granularity: "word" }) }),
     onError: ({ error }) => console.error("[chat]", error),
   });
 

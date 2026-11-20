@@ -67,13 +67,16 @@ Set `LLM_PROVIDER=deepseek` and `DEEPSEEK_API_KEY` to answer with `deepseek-flas
 
 ## Deploy on Vercel
 
-Vercel has no `gcloud`, and `data/` is not in git, so production needs:
+Live project: **derja-e-access** (Vercel team `infolabtn`), connected to `ngcodingtn-create/e-accessibility`.
+Root directory `services/web`, Node 24. Every push to `main` deploys to production; other branches get previews.
 
-1. **Neon**: create a project (region: Frankfurt), set `DATABASE_URL` in `.env.local`, then
-   `npm run db:setup && npm run ingest` to load chunks + vectors into Neon.
-2. **Google credentials** on Vercel, one of:
-   - `GOOGLE_VERTEX_API_KEY` (Vertex AI express-mode key), or
-   - `GOOGLE_SERVICE_ACCOUNT_JSON`: the JSON key of a service account with the *Vertex AI User* role
-     (`gcloud iam service-accounts keys create key.json --iam-account …`; paste the file's content, never commit it).
-3. In Vercel: import the repo, **Root Directory = `services/web`**, add `DATABASE_URL`,
-   `GOOGLE_VERTEX_PROJECT`, `GOOGLE_VERTEX_LOCATION=global`, `LLM_MODEL` and the credential variable, deploy.
+- **Data:** Neon Postgres (`DATABASE_URL`). Load or refresh it from your machine with
+  `npm run scrape && npm run chunk && npm run db:setup && npm run ingest`.
+- **Google Cloud, keyless:** Vercel's short-lived OIDC token is exchanged for a Google token through Workload
+  Identity Federation (pool `vercel`, provider `derja-e-access`, which accepts only this Vercel project). It acts as
+  the service account `derja-vercel`, whose only role is *Vertex AI User*. No key exists: the organization forbids them.
+- **Vercel variables** (production + preview): `DATABASE_URL` (secret), `GOOGLE_VERTEX_PROJECT`, `GOOGLE_VERTEX_LOCATION`,
+  `LLM_MODEL`, `EMBED_MODEL`, `GCP_PROJECT_NUMBER`, `GCP_SERVICE_ACCOUNT_EMAIL`, `GCP_WORKLOAD_IDENTITY_POOL_ID`,
+  `GCP_WORKLOAD_IDENTITY_POOL_PROVIDER_ID`.
+
+Locally nothing changes: `lib/vertex.ts` falls back to your `gcloud auth application-default login`.

@@ -247,6 +247,7 @@ export function createLocalStore(): Store {
       return {
         chunks: index.chunks.length,
         procedures: index.procedures,
+        sources: index.chunks.reduce<Record<string, number>>((acc, c) => ((acc[c.source] = (acc[c.source] ?? 0) + 1), acc), {}),
         // Cheap check: the vectors themselves are only read when a dense search needs them.
         hasEmbeddings: index.embeddings ? index.embeddings.rows.length > 0 : fs.existsSync(index.embeddingsFile),
       };

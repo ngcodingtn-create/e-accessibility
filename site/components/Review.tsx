@@ -71,7 +71,7 @@ const EVIDENCE = [
   { n: "2", what: "API contracts agreed between axes", where: "ai_docs/rag/API.md · ai_docs/tts/API.md", url: `${REPO}/tree/main/ai_docs` },
   { n: "4", what: "Parallel coding agents briefed for the RAG prototype", where: "ai_docs/rag/PLAN.md", url: `${REPO}/blob/main/ai_docs/rag/PLAN.md` },
   { n: "6", what: "Research areas reviewed, with sources", where: "/sources", url: "/sources/" },
-  { n: "1", what: "Public repository with automatic site deploy", where: "github.com/ngcodingtn-create/e-accesibility", url: REPO },
+  { n: "1", what: "Public repository with automatic site deploy", where: "github.com/ngcodingtn-create/e-accessibility", url: REPO },
 ];
 
 export function Evidence() {

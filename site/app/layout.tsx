@@ -33,7 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <footer className="site">
                 <span>Student project · not an official government service</span>
                 <span>Team: Ayhem · Belhaj · Med Amine</span>
-                <a href="https://github.com/ngcodingtn-create/e-accesibility">Source on GitHub</a>
+                <a href="https://github.com/ngcodingtn-create/e-accessibility">Source on GitHub</a>
               </footer>
             </div>
           </main>

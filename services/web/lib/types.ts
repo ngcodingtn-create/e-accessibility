@@ -48,7 +48,7 @@ export interface Store {
   lexical(normalizedQueries: string[], limit: number): Promise<Hit[]>;
   /** Meaning search. `score` is cosine similarity (higher is closer). Best first. Empty if no embeddings. */
   dense(queryEmbedding: number[], limit: number): Promise<Hit[]>;
-  stats(): Promise<{ chunks: number; procedures: ProcedureInfo[]; hasEmbeddings: boolean }>;
+  stats(): Promise<{ chunks: number; procedures: ProcedureInfo[]; hasEmbeddings: boolean; sources: Record<string, number> }>;
 }
 
 /** data/embeddings.json, written by scripts/ingest.ts and read by the local store. */

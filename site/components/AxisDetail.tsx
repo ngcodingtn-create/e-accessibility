@@ -264,7 +264,7 @@ function Speech() {
             </tbody>
           </table>
         </div>
-        <p className="callout"><strong>Next:</strong> clean the transcripts, train longer, run a listening test. <a href="https://github.com/ngcodingtn-create/e-accesibility/tree/main/ai_docs/tts">Details</a></p>
+        <p className="callout"><strong>Next:</strong> clean the transcripts, train longer, run a listening test. <a href="https://github.com/ngcodingtn-create/e-accessibility/tree/main/ai_docs/tts">Details</a></p>
       </Section>
       <Section title="Speech recognition" intro={<p>Off-the-shelf Whisper fails on Tunisian speech, so we fine-tune it; the same model then scores the voice.</p>}>
         <div className="sheet">

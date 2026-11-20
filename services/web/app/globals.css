@@ -1,81 +1,140 @@
 @import "tailwindcss";
 
-/* Neutral paper, dark ink, one accent. Dark values follow the system setting. */
+/* Dark workspace: near-black stage, a slightly lifted sidebar, quiet grey text, one red accent
+   (the red of the Tunisian flag). The page commits to this one dark look. */
 :root {
-  color-scheme: light dark;
-  --paper: #f6f4ef;
-  --surface: #fdfcfa;
-  --tint: #ebe7dd;
-  --ink: #1d1c1a;
-  --muted: #5f5c55;
-  --line: #d9d5ca;
-  --accent: #0b5d51;
+  color-scheme: dark;
+  --stage: #050505;
+  --side: #121212;
+  --panel: #161616;
+  --panel-2: #1d1d1d;
+  --hover: #202020;
+  --line: #262626;
+  --line-2: #323232;
+  --ink: #ededed;
+  --ink-2: #b9b9b9;
+  --muted: #8b8b8b;
+  --faint: #5d5d5d;
+  --accent: #e70013;
+  --accent-2: #ff3b47;
   --accent-ink: #ffffff;
-  --notice-bg: #f5ecd3;
-  --notice-ink: #5c4300;
-  --error: #a1271d;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #171614;
-    --surface: #1f1e1b;
-    --tint: #2a2824;
-    --ink: #ece9e2;
-    --muted: #a8a49b;
-    --line: #3a3832;
-    --accent: #74c9b8;
-    --accent-ink: #0c1f1b;
-    --notice-bg: #352d17;
-    --notice-ink: #ecd493;
-    --error: #f2948b;
-  }
+  --notice: #2a2312;
+  --notice-ink: #e9cf8a;
+  --error: #ff8a80;
 }
 
 @theme inline {
-  --color-paper: var(--paper);
-  --color-surface: var(--surface);
-  --color-tint: var(--tint);
-  --color-ink: var(--ink);
-  --color-muted: var(--muted);
+  --color-stage: var(--stage);
+  --color-side: var(--side);
+  --color-panel: var(--panel);
+  --color-panel-2: var(--panel-2);
+  --color-hover: var(--hover);
   --color-line: var(--line);
+  --color-line-2: var(--line-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
   --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
   --color-accent-ink: var(--accent-ink);
-  --color-notice-bg: var(--notice-bg);
+  --color-notice: var(--notice);
   --color-notice-ink: var(--notice-ink);
   --color-error: var(--error);
-  /* Latin letters come from IBM Plex Sans, Arabic letters fall through to IBM Plex Sans Arabic.
-     The two families are named directly first: the next/font variables can carry an Arial-based
-     stand-in right after each family, and that stand-in would take the Arabic letters. */
+  /* Latin letters from IBM Plex Sans, Arabic letters fall through to IBM Plex Sans Arabic. */
   --font-sans:
     "IBM Plex Sans", "IBM Plex Sans Arabic", var(--font-plex), var(--font-plex-arabic), system-ui, "Segoe UI", Tahoma,
     Arial, sans-serif;
 }
 
+html,
 body {
-  background: var(--paper);
+  height: 100%;
+  background: var(--stage);
   color: var(--ink);
-  line-height: 1.75; /* Arabic letters need more room than Latin ones */
 }
 
-/* One visible focus style for keyboard users, everywhere. */
+body {
+  line-height: 1.75; /* Arabic letters need more room than Latin ones */
+  -webkit-font-smoothing: antialiased;
+}
+
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-2);
   outline-offset: 2px;
 }
 
+::selection {
+  background: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+/* Thin, dark scrollbars. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-2) transparent;
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .searching-dot {
-    animation: searching 1.2s ease-in-out infinite;
+  .pulse-dot {
+    animation: pulse 1.2s ease-in-out infinite;
+  }
+  .caret::after {
+    animation: blink 1s steps(2, start) infinite;
+  }
+  .rise {
+    animation: rise 0.25s ease-out both;
+  }
+  .shimmer {
+    background: linear-gradient(90deg, var(--muted) 0%, var(--ink) 50%, var(--muted) 100%);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shimmer 1.6s linear infinite;
   }
 }
 
-@keyframes searching {
+/* A thin bar after the last streamed word. */
+.caret::after {
+  content: "";
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  margin-inline-start: 2px;
+  vertical-align: -0.15em;
+  background: var(--accent-2);
+  border-radius: 1px;
+}
+
+@keyframes pulse {
   0%,
   100% {
     opacity: 0.25;
   }
   50% {
     opacity: 1;
+  }
+}
+@keyframes blink {
+  to {
+    visibility: hidden;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
   }
 }

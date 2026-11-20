@@ -16,8 +16,8 @@ Goal: a **minimal RAG prototype, working end to end on a few documents, as fast 
 1. Clone the repo and create a branch:
 
    ```
-   git clone https://github.com/ngcodingtn-create/e-accesibility.git
-   cd e-accesibility
+   git clone https://github.com/ngcodingtn-create/e-accessibility.git
+   cd e-accessibility
    git checkout -b rag/prototype
    ```
 
@@ -35,7 +35,7 @@ Goal: a **minimal RAG prototype, working end to end on a few documents, as fast 
      - the instruction to edit only the files it owns
    - **Step 3.** When they finish, integrate and run the full pipeline on the saved pages (or on the fixtures, if the pages are not there yet). Fix problems, write the eval report and the README, push `rag/prototype`, and open a pull request to `main`.
      - Use `gh pr create` if the GitHub CLI is available.
-     - Otherwise, give Belhaj the link https://github.com/ngcodingtn-create/e-accesibility/compare/main...rag/prototype and the PR text to paste.
+     - Otherwise, give Belhaj the link https://github.com/ngcodingtn-create/e-accessibility/compare/main...rag/prototype and the PR text to paste.
 4. Rules:
    - Never fetch idaraty.tn or any other government website. Its robots.txt blocks AI crawlers. Work only from the files Belhaj saves in `services/rag/data/raw/`.
    - Never write or invent procedure content. You may draft the glossary and the gold questions, but they must be marked as drafts for Belhaj to review.

@@ -2,436 +2,301 @@
 
 import { useChat } from "@ai-sdk/react";
 import type { UIMessage } from "ai";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { AssistantMessage, Thinking, UserMessage } from "./ui/answer";
+import { Composer } from "./ui/composer";
+import { loadConversations, newId, saveConversations, titleOf, type Conversation } from "./ui/history";
+import { Icon, Mark } from "./ui/mark";
+import { EXAMPLES, Sidebar } from "./ui/sidebar";
+import { SourcesView } from "./ui/sources-view";
 
-// What the `retrieve` tool in app/api/chat/route.ts sends back.
-type Passage = {
-  n: number;
-  title: string;
-  section: string;
-  source: string;
-  source_url: string;
-  saved_on: string;
-};
-type RetrieveOutput = { results: Passage[]; below_threshold: boolean };
+type Health = { chunks: number; llm_model?: string; sources?: Record<string, number> };
 
-const EXAMPLES: { lang: string; text: string }[] = [
-  { lang: "aeb-Arab", text: "شنوّة الأوراق اللي لازمني باش نعمل passeport؟" },
-  { lang: "aeb-Latn", text: "kifech nkharrej bita9a 3adad 3 (bulletin n°3) en ligne?" },
-  { lang: "fr", text: "Comment obtenir une attestation d'affiliation à la CNSS en ligne ?" },
-  { lang: "ar", text: "ما هي إجراءات تجديد رخصة السياقة؟" },
-];
-
-const SITE_NAMES: Record<string, string> = {
-  khadamet: "Khadamet",
-  sicad: "SICAD",
-  interieur: "Ministère de l'Intérieur",
-  iort: "IORT",
-  idaraty: "Idaraty",
-};
-
-function hostname(url: string): string {
-  try {
-    return new URL(url).hostname.replace(/^www\./, "");
-  } catch {
-    return "";
-  }
-}
-
-// [1], [2][4], [1, 3]
-const CITATION = /\[(\d+(?:\s*[,،]\s*\d+)*)\]/g;
-
-/** Everything the page needs from one assistant message. */
-function readAnswer(message: UIMessage) {
-  const sources = new Map<number, Passage>();
-  const texts: string[] = [];
-  let searching = false;
-  let searchFailed = false;
-  let belowThreshold = false;
-
-  for (const part of message.parts) {
-    if (part.type === "text") {
-      if (part.text.trim()) texts.push(part.text);
-    } else if (part.type === "tool-retrieve") {
-      // The last search decides: a second, better search clears the first one's warning.
-      searching = part.state === "input-streaming" || part.state === "input-available";
-      searchFailed = part.state === "output-error";
-      if (part.state === "output-available") {
-        const output = part.output as RetrieveOutput;
-        belowThreshold = Boolean(output?.below_threshold);
-        for (const passage of output?.results ?? []) sources.set(passage.n, passage);
-      }
-    }
-  }
-
-  const text = texts.join("\n").replace(/\*\*/g, "");
-  const cited = new Set<number>();
-  for (const match of text.matchAll(CITATION)) {
-    for (const n of match[1].split(/[,،]/)) cited.add(Number(n));
-  }
-
-  // Show the passages the answer points to. If it cites nothing, show what was found,
-  // except when the search itself came back weak: then the list would only mislead.
-  const all = [...sources.values()].sort((a, b) => a.n - b.n);
-  const citedSources = all.filter((s) => cited.has(s.n));
-  const shown = citedSources.length > 0 ? citedSources : belowThreshold ? [] : all;
-
-  return { text, sources, shown, searching, searchFailed, belowThreshold };
-}
-
-function CitationMark({ n, source }: { n: number; source?: Passage }) {
-  const className =
-    "mx-0.5 inline-block min-w-5 rounded border border-line bg-surface px-1 text-center align-baseline text-xs font-medium leading-5 text-accent no-underline";
-  if (!source) {
-    return (
-      <span dir="ltr" className={className}>
-        {n}
-      </span>
-    );
-  }
-  return (
-    <a
-      dir="ltr"
-      href={source.source_url}
-      target="_blank"
-      rel="noreferrer"
-      title={source.title}
-      aria-label={`المصدر ${n} — Source ${n} : ${source.title}`}
-      className={`${className} hover:border-accent`}
-    >
-      {n}
-    </a>
-  );
-}
-
-/** One line of the answer, with [n] turned into links to the passages. */
-function AnswerLine({ line, sources }: { line: string; sources: Map<number, Passage> }) {
-  const pieces: React.ReactNode[] = [];
-  let last = 0;
-  for (const match of line.matchAll(CITATION)) {
-    if (match.index > last) pieces.push(line.slice(last, match.index));
-    for (const raw of match[1].split(/[,،]/)) {
-      const n = Number(raw);
-      pieces.push(<CitationMark key={`${match.index}-${n}`} n={n} source={sources.get(n)} />);
-    }
-    last = match.index + match[0].length;
-  }
-  if (last < line.length) pieces.push(line.slice(last));
-  // dir="auto" per line: an Arabic line reads right-to-left, a French one left-to-right.
-  return <p dir="auto">{pieces}</p>;
-}
-
-function Searching() {
-  return (
-    <p role="status" className="flex items-center gap-2 text-sm text-muted">
-      <span aria-hidden="true" className="searching-dot inline-block size-1.5 rounded-full bg-accent" />
-      <span>
-        نلوّج في المواقع الرسمية… <span aria-hidden="true">·</span>{" "}
-        <span lang="fr" dir="ltr">
-          Recherche dans les pages officielles…
-        </span>
-      </span>
-    </p>
-  );
-}
-
-function Sources({ items }: { items: Passage[] }) {
-  if (items.length === 0) return null;
-  return (
-    <section className="mt-4 border-t border-line pt-3">
-      <h3 className="text-xs font-semibold tracking-wide text-muted">
-        المصادر <span aria-hidden="true">·</span>{" "}
-        <span lang="fr" dir="ltr">
-          Sources
-        </span>
-      </h3>
-      <ol className="mt-2 space-y-2">
-        {items.map((source) => {
-          const site = SITE_NAMES[source.source] ?? source.source;
-          const host = hostname(source.source_url);
-          const savedOn = source.saved_on?.slice(0, 10);
-          return (
-            <li key={source.n} className="flex gap-2 text-sm">
-              <span
-                dir="ltr"
-                className="mt-1 h-5 min-w-5 shrink-0 rounded border border-line bg-surface px-1 text-center text-xs font-medium leading-5 text-accent"
-              >
-                <span className="sr-only">المصدر </span>
-                {source.n}
-              </span>
-              <div className="min-w-0">
-                <a
-                  href={source.source_url}
-                  target="_blank"
-                  rel="noreferrer"
-                  dir="auto"
-                  className="block font-medium text-accent underline decoration-line underline-offset-4 hover:decoration-accent"
-                >
-                  {source.title}
-                  {source.section ? ` — ${source.section}` : ""}
-                </a>
-                {/* Separate flex items, so the Latin and Arabic pieces cannot reorder each other. */}
-                <p className="flex flex-wrap gap-x-1.5 text-xs text-muted">
-                  <span dir="ltr">
-                    {site}
-                    {host ? ` (${host})` : ""}
-                  </span>
-                  {savedOn ? (
-                    <>
-                      <span aria-hidden="true">·</span>
-                      <span>نسخة محفوظة</span>
-                      <span aria-hidden="true">·</span>
-                      <span lang="fr" dir="ltr">
-                        copie du <time dateTime={savedOn}>{savedOn}</time>
-                      </span>
-                    </>
-                  ) : null}
-                </p>
-              </div>
-            </li>
-          );
-        })}
-      </ol>
-    </section>
-  );
-}
-
-function AssistantMessage({ message, streaming }: { message: UIMessage; streaming: boolean }) {
-  const { text, sources, shown, searching, searchFailed, belowThreshold } = readAnswer(message);
-  const lines = text.split("\n").filter((line) => line.trim() !== "");
-
-  return (
-    <article className="py-1">
-      <h2 className="sr-only">
-        المساعد — <span lang="fr">Assistant</span>
-      </h2>
-      {lines.length > 0 ? (
-        <div className="space-y-2 break-words">
-          {lines.map((line, i) => (
-            <AnswerLine key={i} line={line} sources={sources} />
-          ))}
-        </div>
-      ) : null}
-
-      {streaming && (searching || lines.length === 0) ? <Searching /> : null}
-
-      {searchFailed ? (
-        <p role="alert" className="mt-2 text-sm text-error">
-          البحث ما خدمش توّا. <span aria-hidden="true">·</span>{" "}
-          <span lang="fr" dir="ltr">
-            La recherche n&apos;a pas fonctionné.
-          </span>
-        </p>
-      ) : null}
-
-      {belowThreshold && !searching && lines.length > 0 ? (
-        <p role="note" className="mt-3 rounded-md bg-notice-bg px-3 py-2 text-sm text-notice-ink">
-          ما لقيناش معلومة واضحة على السؤال هذا في الصفحات الرسمية المحفوظة. اتّصل بالإدارة المعنيّة باش تتأكّد.
-          <span lang="fr" dir="ltr" className="mt-1 block">
-            Aucun passage assez proche de cette question dans les pages officielles enregistrées. Contactez
-            l&apos;administration concernée pour confirmer.
-          </span>
-        </p>
-      ) : null}
-
-      {lines.length > 0 ? <Sources items={shown} /> : null}
-    </article>
-  );
-}
-
-function UserMessage({ message }: { message: UIMessage }) {
-  const text = message.parts.map((part) => (part.type === "text" ? part.text : "")).join("");
-  return (
-    <article className="ms-auto w-fit max-w-[85%] rounded-lg bg-tint px-3.5 py-2">
-      <h2 className="sr-only">
-        إنت — <span lang="fr">Vous</span>
-      </h2>
-      <p dir="auto" className="whitespace-pre-wrap break-words">
-        {text}
-      </p>
-    </article>
-  );
+function greeting(hour: number): string {
+  if (hour >= 5 && hour < 12) return "صباح الخير";
+  if (hour >= 12 && hour < 18) return "نهارك زين";
+  return "مساء الخير";
 }
 
 export default function Page() {
-  const { messages, sendMessage, status, error, stop, regenerate } = useChat();
-  const [input, setInput] = useState("");
-  const endRef = useRef<HTMLDivElement>(null);
+  const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [activeId, setActiveId] = useState<string>("");
+  const [view, setView] = useState<"chat" | "sources">("chat");
+  const [drawer, setDrawer] = useState(false);
+  const [health, setHealth] = useState<Health | null>(null);
+  const [hello, setHello] = useState("أهلا بيك");
+  const [pending, setPending] = useState<string | null>(null);
 
-  const busy = status === "submitted" || status === "streaming";
-  // After an error the field stays usable, so a failed answer never locks the page.
-  const canAsk = status === "ready" || status === "error";
-  const last = messages[messages.length - 1];
-
-  // Keep the newest text in view while the answer streams in, unless the reader scrolled back up.
+  // Browser-only state is read after the first render, so the server HTML and the first client render match.
   useEffect(() => {
-    if (messages.length === 0) return;
-    const page = document.documentElement;
-    const nearBottom = window.innerHeight + window.scrollY >= page.scrollHeight - 320;
-    if (status === "submitted" || nearBottom) endRef.current?.scrollIntoView({ block: "end" });
-  }, [messages, status]);
+    queueMicrotask(() => {
+      setConversations(loadConversations());
+      setActiveId(newId());
+      setHello(greeting(new Date().getHours()));
+    });
+    fetch("/api/health")
+      .then((r) => r.json())
+      .then((h: Health) => setHealth(h))
+      .catch(() => setHealth(null));
+  }, []);
 
-  function ask(text: string) {
-    const question = text.trim();
-    if (!question || !canAsk) return;
-    sendMessage({ text: question });
-    setInput("");
+  const active = conversations.find((c) => c.id === activeId);
+
+  const persist = useCallback((id: string, messages: UIMessage[]) => {
+    if (messages.length === 0) return;
+    setConversations((list) => {
+      const rest = list.filter((c) => c.id !== id);
+      const next = [{ id, title: titleOf(messages), updatedAt: Date.now(), messages }, ...rest];
+      saveConversations(next);
+      return next;
+    });
+  }, []);
+
+  function startNew(question?: string) {
+    setActiveId(newId());
+    setView("chat");
+    setDrawer(false);
+    setPending(question ?? null);
+  }
+
+  function remove(id: string) {
+    setConversations((list) => {
+      const next = list.filter((c) => c.id !== id);
+      saveConversations(next);
+      return next;
+    });
+    if (id === activeId) startNew();
   }
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col px-4">
-      <header className="pt-8 pb-5">
-        <h1 className="text-xl font-semibold tracking-tight">
-          Derja e-Access
-        </h1>
-        <p className="mt-2 text-[0.95rem] text-muted">
-          إسأل على الإجراءات الإدارية بالدارجة، بالعربية ولا بالفرنسية. الإجابة تجي كان من المواقع الرسمية، ومعاها
-          المصادر.
-        </p>
-        <p lang="fr" dir="ltr" className="mt-1 text-sm text-muted">
-          Posez votre question sur une démarche administrative en derja, en arabe ou en français. La réponse vient
-          uniquement des pages officielles, avec leurs sources.
-        </p>
-      </header>
+    <div className="flex h-full">
+      <Sidebar
+        open={drawer}
+        onClose={() => setDrawer(false)}
+        view={view}
+        onView={(v) => {
+          setView(v);
+          setDrawer(false);
+        }}
+        onNew={() => startNew()}
+        onExample={(text) => startNew(text)}
+        conversations={conversations}
+        activeId={activeId}
+        onOpen={(id) => {
+          setActiveId(id);
+          setView("chat");
+          setDrawer(false);
+        }}
+        onDelete={remove}
+        chunks={health?.chunks ?? null}
+      />
 
-      <main className="flex flex-1 flex-col">
-        {messages.length === 0 ? (
-          <section aria-labelledby="examples-title" className="border-t border-line pt-5">
-            <h2 id="examples-title" className="text-xs font-semibold tracking-wide text-muted">
-              أمثلة <span aria-hidden="true">·</span>{" "}
-              <span lang="fr" dir="ltr">
-                Exemples
-              </span>
-            </h2>
-            <ul className="mt-3 flex flex-col gap-2">
-              {EXAMPLES.map((example) => (
-                <li key={example.text}>
-                  <button
-                    type="button"
-                    lang={example.lang}
-                    dir="auto"
-                    disabled={!canAsk}
-                    onClick={() => ask(example.text)}
-                    className="w-full cursor-pointer rounded-lg border border-line bg-surface px-3.5 py-2.5 text-start text-[0.95rem] hover:border-accent disabled:cursor-default disabled:opacity-60"
-                  >
-                    {example.text}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </section>
+      <main className="relative flex min-w-0 flex-1 flex-col bg-stage">
+        <header className="flex h-14 shrink-0 items-center justify-between px-3 sm:px-4">
+          <button
+            type="button"
+            onClick={() => setDrawer(true)}
+            aria-label="حلّ القائمة"
+            className="flex size-8 cursor-pointer items-center justify-center rounded-lg text-muted hover:bg-hover hover:text-ink md:invisible"
+          >
+            <Icon name="menu" size={17} />
+          </button>
+          <div role="tablist" aria-label="العرض" className="flex rounded-xl bg-side p-1 ring-1 ring-line">
+            {(
+              [
+                ["chat", "محادثة"],
+                ["sources", "المصادر"],
+              ] as const
+            ).map(([v, label]) => (
+              <button
+                key={v}
+                type="button"
+                role="tab"
+                aria-selected={view === v}
+                onClick={() => setView(v)}
+                className={`cursor-pointer rounded-lg px-5 py-1 text-[0.8rem] transition-colors ${
+                  view === v ? "bg-panel-2 text-ink shadow-sm ring-1 ring-line-2" : "text-muted hover:text-ink"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => startNew()}
+            aria-label="محادثة جديدة"
+            title="محادثة جديدة"
+            className="flex size-8 cursor-pointer items-center justify-center rounded-lg text-muted hover:bg-hover hover:text-ink"
+          >
+            <Icon name="new" size={16} />
+          </button>
+        </header>
+
+        {view === "sources" ? (
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            <SourcesView counts={health?.sources ?? null} />
+          </div>
+        ) : activeId ? (
+          <ChatPane
+            key={activeId}
+            id={activeId}
+            initial={active?.messages ?? []}
+            hello={hello}
+            model={health?.llm_model ?? "gemini-3.8-flash"}
+            pending={pending}
+            onPendingUsed={() => setPending(null)}
+            onSave={persist}
+          />
         ) : null}
+      </main>
+    </div>
+  );
+}
 
+type PaneProps = {
+  id: string;
+  initial: UIMessage[];
+  hello: string;
+  model: string;
+  pending: string | null;
+  onPendingUsed: () => void;
+  onSave: (id: string, messages: UIMessage[]) => void;
+};
+
+function ChatPane({ id, initial, hello, model, pending, onPendingUsed, onSave }: PaneProps) {
+  const { messages, sendMessage, status, stop, regenerate, error } = useChat({ id, messages: initial });
+  const [input, setInput] = useState("");
+  const scroller = useRef<HTMLDivElement>(null);
+  const stick = useRef(true);
+
+  const busy = status === "submitted" || status === "streaming";
+  const canAsk = status === "ready" || status === "error";
+  const last = messages[messages.length - 1];
+
+  // An example picked in the sidebar is sent as soon as the new conversation exists.
+  useEffect(() => {
+    if (pending && status === "ready" && messages.length === 0) {
+      sendMessage({ text: pending });
+      onPendingUsed();
+    }
+  }, [pending, status, messages.length, sendMessage, onPendingUsed]);
+
+  // Save when an answer is complete (and once more if the reader stops it half-way).
+  useEffect(() => {
+    if (status === "ready" || status === "error") onSave(id, messages);
+  }, [status, id, messages, onSave]);
+
+  // Follow the stream while the reader is at the bottom; let them scroll back up freely.
+  useLayoutEffect(() => {
+    const el = scroller.current;
+    if (el && stick.current) el.scrollTop = el.scrollHeight;
+  }, [messages, status]);
+
+  function ask(text: string) {
+    const q = text.trim();
+    if (!q || !canAsk) return;
+    stick.current = true;
+    sendMessage({ text: q });
+    setInput("");
+  }
+
+  if (messages.length === 0) {
+    return (
+      <div className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-4">
+        <div className="flex w-full max-w-[44rem] flex-1 flex-col justify-center pb-[12vh]">
+          <h1 className="rise mb-7 flex items-center justify-center gap-3 text-[1.9rem] font-normal tracking-tight text-ink sm:text-[2.2rem]">
+            <Mark size={34} />
+            <span>{hello}</span>
+          </h1>
+          <Composer
+            value={input}
+            onChange={setInput}
+            onSend={() => ask(input)}
+            onStop={stop}
+            busy={busy}
+            disabled={!canAsk}
+            model={model}
+            autoFocus
+            tall
+          />
+          <p className="mt-3 text-center text-[0.74rem] text-faint">
+            الإجابات من نسخ محفوظة من المواقع الرسمية، وتنجم تغلط. ثبّت ديما من المصدر.
+          </p>
+          <ul className="mt-8 flex flex-wrap justify-center gap-2">
+            {EXAMPLES.map((e) => (
+              <li key={e.text}>
+                <button
+                  type="button"
+                  lang={e.lang}
+                  dir="auto"
+                  onClick={() => ask(e.text)}
+                  className="max-w-[20rem] cursor-pointer truncate rounded-full bg-side px-3.5 py-1.5 text-[0.8rem] text-ink-2 ring-1 ring-line transition-colors hover:bg-panel-2 hover:text-ink hover:ring-line-2"
+                >
+                  {e.text}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <div
+        ref={scroller}
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+        }}
+        className="min-h-0 flex-1 overflow-y-auto"
+      >
         <div
           role="log"
           aria-live="polite"
           aria-busy={busy}
-          aria-label="المحادثة — Conversation"
-          className="flex flex-1 flex-col gap-5 pb-6"
+          aria-label="المحادثة"
+          className="mx-auto flex w-full max-w-[44rem] flex-col gap-7 px-4 pt-4 pb-10"
         >
-          {messages.map((message) =>
-            message.role === "user" ? (
-              <UserMessage key={message.id} message={message} />
+          {messages.map((m) =>
+            m.role === "user" ? (
+              <UserMessage key={m.id} message={m} />
             ) : (
-              <AssistantMessage key={message.id} message={message} streaming={busy && message === last} />
+              <AssistantMessage key={m.id} message={m} streaming={busy && m === last} />
             ),
           )}
-
-          {/* Sent, but the answer has not started arriving yet. */}
-          {status === "submitted" && last?.role === "user" ? <Searching /> : null}
-
+          {status === "submitted" && last?.role === "user" ? <Thinking /> : null}
           {status === "error" ? (
-            <div role="alert" className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-error">
-              <p>
-                صار مشكل وما نجّمناش نجاوبو. <span aria-hidden="true">·</span>{" "}
-                <span lang="fr" dir="ltr">
-                  Une erreur est survenue, la réponse n&apos;a pas pu être générée.
-                </span>
-              </p>
+            <div role="alert" className="flex flex-wrap items-center gap-3 text-[0.85rem] text-error">
+              <span>صار مشكل وما نجّمناش نجاوبو.</span>
               <button
                 type="button"
                 onClick={() => regenerate()}
-                className="cursor-pointer rounded border border-current px-2 py-0.5 font-medium"
+                className="cursor-pointer rounded-full px-3 py-0.5 ring-1 ring-current hover:bg-panel"
               >
-                عاود <span aria-hidden="true">·</span>{" "}
-                <span lang="fr" dir="ltr">
-                  Réessayer
-                </span>
+                عاود
               </button>
               {error?.message ? <span className="sr-only">{error.message}</span> : null}
             </div>
           ) : null}
-
-          <div ref={endRef} className="scroll-mb-40" />
         </div>
-      </main>
-
-      <footer className="sticky bottom-0 border-t border-line bg-paper pt-3 pb-4">
-        <form
-          className="flex items-stretch gap-2"
-          onSubmit={(event) => {
-            event.preventDefault();
-            ask(input);
-          }}
-        >
-          <label htmlFor="question" className="sr-only">
-            سؤالك — Votre question
-          </label>
-          <input
-            id="question"
-            type="text"
-            // An empty field follows the page (right-to-left); once there is text, its own script decides.
-            dir={input ? "auto" : "rtl"}
+      </div>
+      <div className="shrink-0 px-4 pb-3 pt-1">
+        <div className="mx-auto w-full max-w-[44rem]">
+          <Composer
             value={input}
-            onChange={(event) => setInput(event.target.value)}
+            onChange={setInput}
+            onSend={() => ask(input)}
+            onStop={stop}
+            busy={busy}
             disabled={!canAsk}
-            maxLength={500}
-            autoComplete="off"
-            enterKeyHint="send"
-            placeholder="أكتب سؤالك / Votre question"
-            className="min-w-0 flex-1 rounded-lg border border-line bg-surface px-3.5 py-2.5 text-base placeholder:text-muted disabled:opacity-60"
+            model={model}
           />
-          {busy ? (
-            <button
-              type="button"
-              onClick={() => stop()}
-              className="shrink-0 cursor-pointer rounded-lg border border-line bg-surface px-4 font-medium text-ink hover:border-accent"
-            >
-              وقّف
-              <span lang="fr" dir="ltr" className="hidden sm:inline">
-                {" "}
-                · Arrêter
-              </span>
-              <span lang="fr" className="sr-only sm:hidden">
-                {" "}
-                Arrêter
-              </span>
-            </button>
-          ) : (
-            <button
-              type="submit"
-              disabled={!canAsk || input.trim() === ""}
-              className="shrink-0 cursor-pointer rounded-lg bg-accent px-4 font-medium text-accent-ink disabled:cursor-default disabled:opacity-50"
-            >
-              ابعث
-              <span lang="fr" dir="ltr" className="hidden sm:inline">
-                {" "}
-                · Envoyer
-              </span>
-              <span lang="fr" className="sr-only sm:hidden">
-                {" "}
-                Envoyer
-              </span>
-            </button>
-          )}
-        </form>
-        <p className="mt-2 text-xs text-muted">
-          الإجابات مأخوذة من نسخ محفوظة من المواقع الرسمية؛ ثبّت ديما من المصدر.
-          <span lang="fr" dir="ltr" className="block">
-            Réponses tirées de copies des pages officielles ; vérifiez toujours la source.
-          </span>
-        </p>
-      </footer>
-    </div>
+          <p className="mt-2 text-center text-[0.7rem] text-faint">ثبّت ديما من المصدر الرسمي قبل ما تتنقّل.</p>
+        </div>
+      </div>
+    </>
   );
 }

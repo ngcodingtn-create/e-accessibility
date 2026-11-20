@@ -16,7 +16,7 @@ College project. A citizen asks about an administrative procedure in Tunisian De
 
 ## Project site
 
-**https://ngcodingtn-create.github.io/e-accesibility/**: architecture, the six axes of work and where each stands. The source is in `site/` (Next.js, static export). Every push to `main` that touches `site/` redeploys it.
+**https://ngcodingtn-create.github.io/e-accessibility/**: architecture, the six axes of work and where each stands. The source is in `site/` (Next.js, static export). Every push to `main` that touches `site/` redeploys it.
 
 ```bash
 cd site && npm install && npm run dev   # http://localhost:3010

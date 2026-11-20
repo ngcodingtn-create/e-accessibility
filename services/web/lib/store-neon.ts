@@ -8,6 +8,9 @@ const COLUMNS =
   "chunk_id, source, procedure_id, lang, title, section, text, source_url, saved_on, valid_from, valid_to, status";
 /** Upper bound on distinct words sent to Postgres in one search. */
 const MAX_TOKENS = 64;
+/** BM25 parameters, the same as lib/store-local.ts. */
+const K1 = 1.5;
+const B = 0.75;
 /** pgvector's HNSW index returns at most `hnsw.ef_search` rows (default 40). */
 const DEFAULT_EF_SEARCH = 40;
 
@@ -61,15 +64,35 @@ export function createNeonStore(): Store {
     async lexical(normalizedQueries, limit) {
       const tsquery = toOrTsquery(normalizedQueries);
       if (!tsquery || limit <= 0) return [];
-      // Flag 1 divides the rank by 1 + log(length), so long chunks do not win on size alone.
+      const terms = tsquery.split(" | ").map((t) => t.slice(1, -1));
+      // BM25 in SQL, the same formula and parameters as the local store (lib/store-local.ts).
+      // Postgres's own ts_rank has no inverse document frequency, so common Derja words such as
+      // «لازمني» counted as much as «جواز» and Hit@1 fell from 89% to 68%.
+      // tf = positions of the term in the chunk, dl = positions in the chunk, df from ts_stat.
       const rows = await sql.query(
-        `WITH q AS (SELECT to_tsquery('simple', $1) AS query)
-         SELECT ${COLUMNS}, ts_rank_cd(c.tsv, q.query, 1) AS score
-         FROM chunks c, q
-         WHERE c.tsv @@ q.query
-         ORDER BY score DESC, c.chunk_id
-         LIMIT $2`,
-        [tsquery, limit],
+        `WITH stats AS (
+           SELECT count(*)::float AS n,
+                  avg((SELECT coalesce(sum(array_length(p.positions, 1)), 0) FROM unnest(tsv) p))::float AS avgdl
+           FROM chunks),
+         df AS (
+           SELECT word, ndoc FROM ts_stat('SELECT tsv FROM chunks') WHERE word = ANY($1::text[])),
+         cand AS (
+           SELECT c.chunk_id, u.lexeme, array_length(u.positions, 1)::float AS tf,
+                  (SELECT sum(array_length(p.positions, 1)) FROM unnest(c.tsv) p)::float AS dl
+           FROM chunks c, unnest(c.tsv) u
+           WHERE c.tsv @@ to_tsquery('simple', $2) AND u.lexeme = ANY($1::text[])),
+         scored AS (
+           SELECT cand.chunk_id,
+                  sum(ln(1 + (stats.n - df.ndoc + 0.5) / (df.ndoc + 0.5))
+                      * cand.tf * (${K1} + 1)
+                      / (cand.tf + ${K1} * (1 - ${B} + ${B} * cand.dl / nullif(stats.avgdl, 0)))) AS score
+           FROM cand JOIN df ON df.word = cand.lexeme CROSS JOIN stats
+           GROUP BY cand.chunk_id)
+         SELECT ${COLUMNS.split(", ").map((c) => `c.${c}`).join(", ")}, s.score
+         FROM scored s JOIN chunks c USING (chunk_id)
+         ORDER BY s.score DESC, c.chunk_id
+         LIMIT $3`,
+        [terms, tsquery, limit],
       );
       return rows.map(toHit);
     },
@@ -93,7 +116,7 @@ export function createNeonStore(): Store {
     },
 
     async stats() {
-      const [totals, groups] = await Promise.all([
+      const [totals, groups, bySource] = await Promise.all([
         sql.query("SELECT count(*)::int AS chunks, count(embedding)::int AS embedded FROM chunks"),
         sql.query(
           `SELECT procedure_id, min(title) AS title, min(source) AS source,
@@ -102,7 +125,9 @@ export function createNeonStore(): Store {
            GROUP BY procedure_id
            ORDER BY procedure_id`,
         ),
+        sql.query("SELECT source, count(*)::int AS n FROM chunks GROUP BY source"),
       ]);
+      const sources = Object.fromEntries(bySource.map((row) => [row.source as string, Number(row.n)]));
       const procedures: ProcedureInfo[] = groups.map((row) => ({
         procedure_id: row.procedure_id as string,
         title: row.title as string,
@@ -111,7 +136,7 @@ export function createNeonStore(): Store {
         chunks: Number(row.chunks),
       }));
       const chunks = Number(totals[0]?.chunks ?? 0);
-      return { chunks, procedures, hasEmbeddings: Number(totals[0]?.embedded ?? 0) > 0 };
+      return { chunks, procedures, hasEmbeddings: Number(totals[0]?.embedded ?? 0) > 0, sources };
     },
   };
 }

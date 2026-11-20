@@ -15,7 +15,7 @@ export type Axis = {
   docs?: Source;
 };
 
-export const REPO = "https://github.com/ngcodingtn-create/e-accesibility";
+export const REPO = "https://github.com/ngcodingtn-create/e-accessibility";
 
 export const AXES: Axis[] = [
   {
