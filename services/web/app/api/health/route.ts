@@ -19,7 +19,7 @@ export async function GET() {
       store: store.name,
       has_embeddings: stats.hasEmbeddings,
       embed_model: embedModel,
-      llm_model: process.env.LLM_PROVIDER === "deepseek" ? "deepseek-flash" : (process.env.LLM_MODEL ?? "gemini-3.8-flash"),
+      llm_model: process.env.LLM_PROVIDER === "deepseek" ? "deepseek-flash" : (process.env.LLM_MODEL ?? "gemini-3.5-flash"),
       sources: stats.sources,
     });
   } catch (error) {

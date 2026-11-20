@@ -2,12 +2,13 @@
 
 import { Icon, Mark } from "./mark";
 import type { Conversation } from "./history";
+import { ThemeSwitch } from "./theme";
 
-export const EXAMPLES: { lang: string; text: string }[] = [
-  { lang: "aeb-Arab", text: "شنوّة الأوراق اللي لازمني باش نعمل passeport؟" },
-  { lang: "aeb-Latn", text: "kifech ntalla3 bita9a 3adad 3 en ligne?" },
-  { lang: "fr", text: "Comment renouveler ma carte d'identité nationale ?" },
-  { lang: "ar", text: "ما هي إجراءات إحالة ملكية عربة؟" },
+export const EXAMPLES: { lang: string; text: string; topic: string; icon: "passport" | "gavel" | "idcard" | "car" }[] = [
+  { lang: "aeb-Arab", text: "شنوّة الأوراق اللي لازمني باش نعمل passeport؟", topic: "جواز السفر", icon: "passport" },
+  { lang: "aeb-Latn", text: "kifech ntalla3 bita9a 3adad 3 en ligne?", topic: "بطاقة عدد 3", icon: "gavel" },
+  { lang: "fr", text: "Comment renouveler ma carte d'identité nationale ?", topic: "بطاقة التعريف", icon: "idcard" },
+  { lang: "ar", text: "ما هي إجراءات إحالة ملكية عربة؟", topic: "إحالة ملكية عربة", icon: "car" },
 ];
 
 type Props = {
@@ -52,7 +53,7 @@ export function Sidebar(p: Props) {
       <aside
         aria-label="القائمة"
         className={`fixed inset-y-0 start-0 z-40 flex w-[17rem] flex-col border-e border-line bg-side transition-transform duration-200 md:static md:z-auto md:w-64 md:translate-x-0 ${
-          p.open ? "translate-x-0" : "translate-x-full md:translate-x-0"
+          p.open ? "visible translate-x-0" : "invisible translate-x-full md:visible md:translate-x-0"
         }`}
       >
         <div className="flex items-center justify-between px-3.5 pt-3.5 pb-2">
@@ -129,16 +130,19 @@ export function Sidebar(p: Props) {
           )}
         </div>
 
-        <div className="flex items-center gap-2.5 border-t border-line px-3.5 py-3">
-          <span className="flex size-7 items-center justify-center rounded-full bg-panel-2 ring-1 ring-line-2">
-            <Mark size={13} />
-          </span>
-          <div className="min-w-0 leading-tight">
-            <p className="text-[0.8rem] text-ink-2">قاعدة المعارف</p>
-            <p className="text-[0.7rem] text-faint">
-              {p.chunks === null ? "…" : `${p.chunks.toLocaleString("fr-FR")} مقطع من 4 مواقع`}
-            </p>
+        <div className="flex items-center justify-between gap-2 border-t border-line px-3.5 py-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-panel ring-1 ring-line">
+              <Mark size={13} />
+            </span>
+            <div className="min-w-0 leading-tight">
+              <p className="text-[0.8rem] text-ink-2">قاعدة المعارف</p>
+              <p className="truncate text-[0.7rem] text-faint">
+                {p.chunks === null ? "…" : `${p.chunks.toLocaleString("fr-FR")} مقطع · 4 مواقع`}
+              </p>
+            </div>
           </div>
+          <ThemeSwitch />
         </div>
       </aside>
     </>

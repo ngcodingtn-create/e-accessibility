@@ -34,7 +34,7 @@ export function Composer({ value, onChange, onSend, onStop, busy, disabled, mode
 
   return (
     <form
-      className="rounded-[22px] bg-panel p-1.5 ring-1 ring-line shadow-[0_0_0_6px_rgba(255,255,255,0.015),0_20px_60px_-20px_rgba(0,0,0,0.9)] transition focus-within:ring-line-2"
+      className="rounded-[22px] bg-panel p-1.5 shadow-soft ring-1 ring-line transition focus-within:ring-line-2"
       onSubmit={(e) => {
         e.preventDefault();
         if (canSend) onSend();

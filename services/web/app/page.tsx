@@ -9,6 +9,7 @@ import { loadConversations, newId, saveConversations, titleOf, type Conversation
 import { Icon, Mark } from "./ui/mark";
 import { EXAMPLES, Sidebar } from "./ui/sidebar";
 import { SourcesView } from "./ui/sources-view";
+import { ThemeToggle } from "./ui/theme";
 
 type Health = { chunks: number; llm_model?: string; sources?: Record<string, number> };
 
@@ -122,15 +123,18 @@ export default function Page() {
               </button>
             ))}
           </div>
-          <button
-            type="button"
-            onClick={() => startNew()}
-            aria-label="محادثة جديدة"
-            title="محادثة جديدة"
-            className="flex size-8 cursor-pointer items-center justify-center rounded-lg text-muted hover:bg-hover hover:text-ink"
-          >
-            <Icon name="new" size={16} />
-          </button>
+          <div className="flex items-center gap-0.5">
+            <ThemeToggle />
+            <button
+              type="button"
+              onClick={() => startNew()}
+              aria-label="محادثة جديدة"
+              title="محادثة جديدة"
+              className="flex size-8 cursor-pointer items-center justify-center rounded-lg text-muted hover:bg-hover hover:text-ink"
+            >
+              <Icon name="new" size={16} />
+            </button>
+          </div>
         </header>
 
         {view === "sources" ? (
@@ -143,7 +147,7 @@ export default function Page() {
             id={activeId}
             initial={active?.messages ?? []}
             hello={hello}
-            model={health?.llm_model ?? "gemini-3.8-flash"}
+            model={health?.llm_model ?? "gemini-3.5-flash"}
             pending={pending}
             onPendingUsed={() => setPending(null)}
             onSave={persist}
@@ -205,10 +209,13 @@ function ChatPane({ id, initial, hello, model, pending, onPendingUsed, onSave }:
     return (
       <div className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-4">
         <div className="flex w-full max-w-[44rem] flex-1 flex-col justify-center pb-[12vh]">
-          <h1 className="rise mb-7 flex items-center justify-center gap-3 text-[1.9rem] font-normal tracking-tight text-ink sm:text-[2.2rem]">
+          <h1 className="rise flex items-center justify-center gap-3 text-[1.85rem] font-normal tracking-tight text-ink sm:text-[2.2rem]">
             <Mark size={34} />
             <span>{hello}</span>
           </h1>
+          <p className="rise mx-auto mt-2 mb-7 max-w-[34rem] text-center text-[0.92rem] leading-7 text-muted">
+            إسأل على أي إجراء إداري تونسي بالدارجة، بالعربية ولا بالفرنسية. الإجابة تجي كان من الصفحات الرسمية، ومعاها المصدر.
+          </p>
           <Composer
             value={input}
             onChange={setInput}
@@ -223,17 +230,23 @@ function ChatPane({ id, initial, hello, model, pending, onPendingUsed, onSave }:
           <p className="mt-3 text-center text-[0.74rem] text-faint">
             الإجابات من نسخ محفوظة من المواقع الرسمية، وتنجم تغلط. ثبّت ديما من المصدر.
           </p>
-          <ul className="mt-8 flex flex-wrap justify-center gap-2">
+          <ul className="mt-8 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {EXAMPLES.map((e) => (
-              <li key={e.text}>
+              <li key={e.text} className="min-w-0">
                 <button
                   type="button"
-                  lang={e.lang}
-                  dir="auto"
                   onClick={() => ask(e.text)}
-                  className="max-w-[20rem] cursor-pointer truncate rounded-full bg-side px-3.5 py-1.5 text-[0.8rem] text-ink-2 ring-1 ring-line transition-colors hover:bg-panel-2 hover:text-ink hover:ring-line-2"
+                  className="group flex h-full w-full min-w-0 cursor-pointer items-start gap-3 rounded-2xl bg-panel p-3.5 text-start ring-1 ring-line transition hover:-translate-y-px hover:ring-line-2 hover:shadow-soft"
                 >
-                  {e.text}
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
+                    <Icon name={e.icon} size={16} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[0.86rem] font-medium text-ink">{e.topic}</span>
+                    <span lang={e.lang} dir="auto" className="mt-0.5 block truncate text-[0.8rem] text-muted group-hover:text-ink-2">
+                      {e.text}
+                    </span>
+                  </span>
                 </button>
               </li>
             ))}

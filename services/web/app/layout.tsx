@@ -29,13 +29,23 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#050505",
-  colorScheme: "dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f7f6f3" },
+    { media: "(prefers-color-scheme: dark)", color: "#111113" },
+  ],
+  colorScheme: "light dark",
 };
+
+// Applies a saved theme before the first paint, so a reader who picked one never sees the other flash.
+const THEME_SCRIPT = `try{var t=localStorage.getItem("derja-e-access.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="ar" dir="rtl" className={`${plex.variable} ${plexArabic.variable} h-full antialiased`}>
+    // suppressHydrationWarning: the script above may set data-theme before React hydrates.
+    <html lang="ar" dir="rtl" suppressHydrationWarning className={`${plex.variable} ${plexArabic.variable} h-full antialiased`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="h-full overflow-hidden">{children}</body>
     </html>
   );

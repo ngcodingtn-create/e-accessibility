@@ -1,6 +1,7 @@
 "use client";
 
 import type { UIMessage } from "ai";
+import { useState } from "react";
 import { Icon } from "./mark";
 
 // What the `retrieve` tool in app/api/chat/route.ts sends back.
@@ -286,7 +287,37 @@ export function AssistantMessage({ message, streaming }: { message: UIMessage; s
       ) : null}
 
       {hasText && !streaming ? <Sources items={shown} /> : null}
+      {hasText && !streaming ? <CopyAnswer text={text} sources={shown} /> : null}
     </article>
+  );
+}
+
+/** Copies the answer as plain text, with the sources' links at the end. */
+function CopyAnswer({ text, sources }: { text: string; sources: Passage[] }) {
+  const [copied, setCopied] = useState(false);
+  const plain =
+    text.trim() +
+    (sources.length ? `\n\nالمصادر:\n${sources.map((s) => `[${s.n}] ${s.title} — ${s.source_url}`).join("\n")}` : "");
+  return (
+    <div className="mt-3 flex">
+      <button
+        type="button"
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(plain);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1600);
+          } catch {
+            setCopied(false);
+          }
+        }}
+        aria-label={copied ? "تنسخت" : "انسخ الإجابة"}
+        className="flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1 text-[0.75rem] text-faint transition-colors hover:bg-hover hover:text-ink"
+      >
+        <Icon name={copied ? "check" : "copy"} size={13} />
+        <span>{copied ? "تنسخت" : "انسخ"}</span>
+      </button>
+    </div>
   );
 }
 
@@ -306,7 +337,7 @@ export function UserMessage({ message }: { message: UIMessage }) {
       <h2 className="sr-only">إنت</h2>
       <p
         dir="auto"
-        className="max-w-[85%] rounded-2xl rounded-se-md bg-panel-2 px-4 py-2.5 text-[0.95rem] leading-7 whitespace-pre-wrap break-words text-ink ring-1 ring-line"
+        className="max-w-[85%] rounded-2xl rounded-se-md bg-user px-4 py-2.5 text-[0.95rem] leading-7 whitespace-pre-wrap break-words text-ink ring-1 ring-line"
       >
         {text}
       </p>
