@@ -112,7 +112,8 @@ export async function retrieve(opts: RetrieveOptions): Promise<RetrieveResult> {
       const hits = await withTimeout(run(), Number(process.env.RAG_DENSE_TIMEOUT_MS ?? 8000));
       return hits.filter(keep).slice(0, LEG_SIZE);
     } catch (error) {
-      if (process.env.RAG_DEBUG) console.warn("retrieve: dense search skipped:", (error as Error)?.message ?? error);
+      // Always logged: a silent fallback would hide a broken sign-in or index in production.
+      console.warn("retrieve: dense search skipped:", (error as Error)?.message ?? error);
       return [];
     }
   };
