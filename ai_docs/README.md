@@ -5,7 +5,8 @@ Instructions for the AI coding agents working on this repository. Humans can rea
 Read in this order:
 
 1. [00_project_overview.md](00_project_overview.md): what the whole system is, who owns what, and the rules every agent follows.
-2. The folder for your workstream:
+2. [01_end_to_end.md](01_end_to_end.md): the plan from the project site next to what is actually built and running (the `services/web` chat app, its data pipeline, Vercel, Neon and Vertex AI setup), one question traced through the code, and every place where docs and reality disagree.
+3. The folder for your workstream:
    - [rag/](rag/): knowledge base and retrieval (owner: **Belhaj**)
      - [AGENT_PROMPT.md](rag/AGENT_PROMPT.md): the prompt to start the agent with
      - [PLAN.md](rag/PLAN.md): goal, documents, design and parallel work plan for the minimal prototype
@@ -16,4 +17,7 @@ Read in this order:
      - [README.md](tts/README.md): everything done so far — the VoxCPM2 fine-tune, the Tn-TTS dataset, measured statistics, gaps and next steps
      - [API.md](tts/API.md): the proposed HTTP interface for synthesis
 
-Med Amine's workstreams (LLM / ASR / sign / UI / MLOps) will get their own folders here.
+   - [sign/](sign/): Tunisian Sign Language (owner: **Ayhem**)
+     - [README.md](sign/README.md): the real-time isolated-sign recognizer (209 SooSL signs), the datasets, and the "synthetic signers" research with its held-out results
+
+Med Amine's workstreams (LLM / ASR / UI / MLOps) will get their own folders here.

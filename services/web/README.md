@@ -1,4 +1,6 @@
-# Derja e-Access: RAG chat prototype
+# Derja e-Access: the web app
+
+**Just want to run it? See [QUICKSTART.md](../../QUICKSTART.md).**
 
 A citizen asks about a Tunisian administrative procedure in Derja (Arabic script or Arabizi), French or
 formal Arabic. The app searches pages scraped from official sites and answers **only** from them, with
@@ -50,8 +52,22 @@ Search from the terminal: `npx tsx --env-file=.env.local scripts/search.ts "chno
 npm run dev       # http://localhost:3000
 ```
 
-API: `POST /api/chat` (streaming chat), `POST /api/retrieve`, `GET /api/health`, `GET /api/procedures`.
+API: `POST /api/chat` (streaming chat), `POST /api/retrieve`, `GET /api/health`, `GET /api/procedures`,
+`POST /api/transcribe` (WAV → text), `POST /api/speak` (text → WAV), `POST /api/sign-question` (signed words → question).
 `/api/retrieve` keeps the request/response shape of `ai_docs/rag/API.md`.
+
+## Text, Sign and Voice
+
+| Mode | How it works | Code |
+|---|---|---|
+| Text | question → search → cited answer | `app/page.tsx`, `app/api/chat` |
+| Voice | microphone → `/api/transcribe` (Gemini) → read back and confirmed → answer read aloud by `/api/speak` (Gemini speech; the team's VoxCPM voice needs a GPU server) | `app/ui/access.tsx`, `app/ui/audio.ts` |
+| Sign | webcam → MediaPipe points → one sign at a time → words → `/api/sign-question` → confirmed question. The video stays in the browser | `app/ui/sign.tsx`, `lib/sign/` |
+
+Signs are named in one of two ways: compared with the signs the person recorded (kept in that browser), or by Ayhem's
+209-sign model, opened from a file on the computer. `scripts/export-sign-model.py` makes that file from `sign_gru.pt`.
+The browser port named 20 of 20 of the model's own training videos; it has not been measured on other signers.
+The model was trained on SooSL videos (CC BY-NC-ND 4.0): never commit it or its videos, and never put them on the site.
 
 ## Models (measured 20 Nov 2026 on Vertex AI, `global` location)
 

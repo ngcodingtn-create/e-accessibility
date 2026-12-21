@@ -46,3 +46,7 @@ next-env.d.ts
 /data/chunks.jsonl
 /data/embeddings.json
 /data/embeddings.hashes.json
+
+# SooSL clips and models trained on them (CC BY-NC-ND) stay out of the repo and the site
+/public/demo/
+tounes-sign-*.json

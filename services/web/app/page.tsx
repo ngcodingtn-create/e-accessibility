@@ -5,6 +5,8 @@ import type { UIMessage } from "ai";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AssistantMessage, Thinking, UserMessage } from "./ui/answer";
 import { Composer } from "./ui/composer";
+import { ModeSwitch, ReadAloud, VoicePanel, type InputMode } from "./ui/access";
+import { SignPanel } from "./ui/sign";
 import { loadConversations, newId, saveConversations, titleOf, type Conversation } from "./ui/history";
 import { Icon, Mark } from "./ui/mark";
 import { EXAMPLES, Sidebar } from "./ui/sidebar";
@@ -27,6 +29,7 @@ export default function Page() {
   const [health, setHealth] = useState<Health | null>(null);
   const [hello, setHello] = useState("أهلا بيك");
   const [pending, setPending] = useState<string | null>(null);
+  const [mode, setMode] = useState<InputMode>("text");
 
   // Browser-only state is read after the first render, so the server HTML and the first client render match.
   useEffect(() => {
@@ -171,6 +174,8 @@ export default function Page() {
             pending={pending}
             onPendingUsed={() => setPending(null)}
             onSave={persist}
+            mode={mode}
+            onMode={setMode}
           />
         ) : null}
       </main>
@@ -186,9 +191,13 @@ type PaneProps = {
   pending: string | null;
   onPendingUsed: () => void;
   onSave: (id: string, messages: UIMessage[]) => void;
+  mode: InputMode;
+  onMode: (m: InputMode) => void;
 };
 
-function ChatPane({ id, chat, hello, model, pending, onPendingUsed, onSave }: PaneProps) {
+const textOf = (m: UIMessage | undefined) => m?.parts.map((p) => (p.type === "text" ? p.text : "")).join("") ?? "";
+
+function ChatPane({ id, chat, hello, model, pending, onPendingUsed, onSave, mode, onMode }: PaneProps) {
   const { messages, sendMessage, status, stop, regenerate, error } = useChat({ chat });
   const [input, setInput] = useState("");
   const scroller = useRef<HTMLDivElement>(null);
@@ -234,6 +243,30 @@ function ChatPane({ id, chat, hello, model, pending, onPendingUsed, onSave }: Pa
     setInput("");
   }
 
+  const inputArea = (tall: boolean) => (
+    <>
+      <ModeSwitch mode={mode} onMode={onMode} />
+      {mode === "sign" ? (
+        <SignPanel onAsk={ask} disabled={!canAsk} compact={!tall} />
+      ) : mode === "voice" ? (
+        <VoicePanel onAsk={ask} disabled={!canAsk} compact={!tall} />
+      ) : (
+        <Composer
+          value={input}
+          onChange={setInput}
+          onSend={() => ask(input)}
+          onStop={stop}
+          busy={busy}
+          disabled={!canAsk}
+          model={model}
+          autoFocus={tall}
+          tall={tall}
+        />
+      )}
+    </>
+  );
+  const answered = status === "ready" && last?.role === "assistant" ? textOf(last) : "";
+
   if (messages.length === 0) {
     return (
       <div className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-4">
@@ -245,17 +278,7 @@ function ChatPane({ id, chat, hello, model, pending, onPendingUsed, onSave }: Pa
           <p className="rise mx-auto mt-2 mb-7 max-w-[34rem] text-center text-[0.92rem] leading-7 text-muted">
             إسأل على أي إجراء إداري تونسي بالدارجة، بالعربية ولا بالفرنسية. الإجابة تجي كان من الصفحات الرسمية، ومعاها المصدر.
           </p>
-          <Composer
-            value={input}
-            onChange={setInput}
-            onSend={() => ask(input)}
-            onStop={stop}
-            busy={busy}
-            disabled={!canAsk}
-            model={model}
-            autoFocus
-            tall
-          />
+          {inputArea(true)}
           <p className="mt-3 text-center text-[0.74rem] text-faint">
             الإجابات من نسخ محفوظة من المواقع الرسمية، وتنجم تغلط. ثبّت ديما من المصدر.
           </p>
@@ -310,6 +333,7 @@ function ChatPane({ id, chat, hello, model, pending, onPendingUsed, onSave }: Pa
             ),
           )}
           {status === "submitted" && last?.role === "user" ? <Thinking /> : null}
+          {answered && mode === "voice" ? <ReadAloud key={last.id} text={answered} /> : null}
           {/* A saved question whose answer never arrived (tab closed, network cut): offer to ask again. */}
           {status === "ready" && last?.role === "user" ? (
             <div className="flex flex-wrap items-center gap-3 text-[0.85rem] text-muted">
@@ -340,15 +364,7 @@ function ChatPane({ id, chat, hello, model, pending, onPendingUsed, onSave }: Pa
       </div>
       <div className="shrink-0 px-4 pb-3 pt-1">
         <div className="mx-auto w-full max-w-[44rem]">
-          <Composer
-            value={input}
-            onChange={setInput}
-            onSend={() => ask(input)}
-            onStop={stop}
-            busy={busy}
-            disabled={!canAsk}
-            model={model}
-          />
+          {inputArea(false)}
           <p className="mt-2 text-center text-[0.7rem] text-faint">ثبّت ديما من المصدر الرسمي قبل ما تتنقّل.</p>
         </div>
       </div>
