@@ -16,7 +16,7 @@ Next.js 16 · AI SDK 7 · Gemini on Google Cloud Vertex AI (answers + embeddings
 | `sicad.gov.tn` | Official sheets: passport, national ID card, birth extract (FR + AR) | `npm run scrape` | no robots.txt published |
 | `services.interieur.gov.tn` | Interior Ministry guidance: ID card, passport (FR + AR) | `npm run scrape` | robots.txt allows, 10 s delay; parent site CC BY 4.0 |
 | `iort.gov.tn` (JORT) | Laws on passports, ID card, civil status | saved from the browser into `data/raw/iort/` + `index.json` | no robots.txt; session-based site, see `data/raw/iort/RECIPE.md` |
-| `idaraty.tn` | Procedure sheets (FR + AR) | **saved by hand** into `data/raw/idaraty/` | robots.txt blocks AI agents; terms require permission to copy. Not scraped. |
+| `idaraty.tn` | Procedure sheets (FR + AR) | **saved by hand** into `data/raw/idaraty/` | robots.txt blocks AI agents; terms require permission to copy. Not scraped, and **no Idaraty page is in the current index**. |
 
 Scraped pages and derived data (`data/raw/`, `data/chunks.jsonl`, `data/embeddings.json`) are **not committed**:
 the repository is public. `data/sources.json` keeps every URL and fetch date.

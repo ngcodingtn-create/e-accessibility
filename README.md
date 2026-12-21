@@ -30,6 +30,8 @@ deployed app, which does the searching and answering. Never share or commit real
 
 ## Team T06: start here
 
+**[Illustrated guide, in French](https://claude.ai/artifact/CHJdQFEx1L5s5EPL1o71PM)**: every step with screenshots.
+
 | You want to | Open |
 |---|---|
 | Let an assistant do it with you, from install to finished videos | [ai_docs/team/GUIDE.md](ai_docs/team/GUIDE.md) |
@@ -52,6 +54,18 @@ puis lis ai_docs/team/GUIDE.md et suis-le avec moi, étape par étape.
 | Abdallah | Slides and report |
 
 ## How it works
+
+```mermaid
+flowchart LR
+  T[Text] --> Q[Question]
+  V[Voice] -->|speech to text| Q
+  S[Sign] -->|hands to words, in the browser| Q
+  Q --> R[Search by words<br>and by meaning]
+  D[(902 official passages)] --> R
+  R --> A[Answer in Derja<br>with its sources]
+  A --> O1[Read it]
+  A --> O2[Listen to it]
+```
 
 1. **Question.** Typed, spoken (Gemini writes it down) or signed (MediaPipe reads the hands, in the browser).
 2. **Search.** 902 passages from 4 official sources, searched by words and by meaning, then merged.

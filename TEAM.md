@@ -9,7 +9,8 @@ Demandez-les à Med Amine.
 
 ## Les deux vidéos
 
-À déposer **avant le 22 décembre 2026**. Chaque jour de retard retire 2 points sur 20.
+À déposer **avant le 22 décembre 2026** : visez le 21 au soir. L'exemple du devoir donne 18/20 pour un dépôt le 23, puis
+2 points de moins par jour.
 Pour les deux : écran partagé, webcam visible **en bas à gauche**, une seule vidéo, pas d'archive.
 
 | | Rapport | Projet (pré-capstone) |
@@ -32,7 +33,7 @@ Pour les deux : écran partagé, webcam visible **en bas à gauche**, une seule 
 | Temps | À l'écran | À dire ou à faire |
 |---|---|---|
 | 0:00 – 1:00 | Page d'accueil | Le problème, à qui l'application sert, ce qu'elle change |
-| 1:00 – 2:00 | Schéma d'architecture | Question → recherche dans les pages officielles → réponse en derja qui cite ses sources |
+| 1:00 – 2:00 | Schéma « How it works » du [README](README.md) | Question → recherche dans les pages officielles → réponse en derja qui cite ses sources |
 | 2:00 – 4:15 | Application | Texte : `chnowa lazemni bech na3mel passeport?`, puis ouvrir une source. Signe : trois signes, confirmer la question. Voix : poser une question, écouter la réponse |
 | 4:15 – 5:00 | Application ou schéma | Les limites et la suite |
 

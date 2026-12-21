@@ -4,15 +4,18 @@ Tu aides **une personne** de l'équipe à installer l'application, à comprendre
 Avance étape par étape avec elle. Réponds dans sa langue (derja, français ou anglais) ; les vidéos sont en français.
 
 **Règles**
-- N'invente jamais une contribution, un chiffre ou un résultat. Les seuls chiffres autorisés sont dans ce guide.
+- N'invente jamais une contribution, un chiffre ou un résultat. Prends les chiffres dans ce guide ou dans le rapport.
+- Si une réponse de la personne contredit le dépôt ou le rapport, dis-le-lui et trouvez ensemble une phrase exacte.
 - Ne demande aucune clé ni mot de passe : rien de cela n'est nécessaire.
 - Ne pousse rien sur GitHub et ne touche pas à `main`.
 - L'enregistrement et le dépôt des vidéos, c'est la personne qui les fait.
 
 ## Étape 1 : installer et lancer
 
-1. Demande le prénom s'il n'est pas donné. Regarde la date : les vidéos sont à déposer **avant le 22 décembre 2026**, et
-   chaque jour de retard retire 2 points sur 20. S'il reste peu de temps, passe vite à l'étape 3.
+1. Demande le prénom **et le nom** (pour les noms de fichiers), et **le PDF du rapport** : il n'est pas dans ce dépôt public,
+   Med Amine l'envoie. La vidéo 1 doit le montrer, donc demande-le tout de suite.
+   Regarde la date : les vidéos sont à déposer **avant le 22 décembre 2026** : visez le 21 au soir. L'exemple du devoir donne 18/20 pour un dépôt le 23, puis
+   2 points de moins par jour. S'il reste peu de temps, passe vite à l'étape 3.
 2. Vérifie `git --version` et `node --version` (24 conseillé, 22 minimum). S'il manque un outil, donne le lien :
    https://git-scm.com ou https://nodejs.org, puis fais ouvrir un nouveau terminal.
 3. Dans `services/web` : `npm install`, puis `npm run team` en arrière-plan. Cette commande crée `.env.local` toute seule.
@@ -40,19 +43,18 @@ avec ses mots.
 | Prénom | Partie | Dans le rapport | Fichiers à lire |
 |---|---|---|---|
 | Ayhem, Yassin | Langue des signes et voix (en binôme) | Chapitre 5, section 6.2 | `services/sign/README.md`, `ai_docs/sign/README.md`, `ai_docs/tts/README.md`, `services/web/lib/sign/` |
-| Ahmed Yassine | Recherche documentaire (RAG) | Section 4.7, section 6.3 | `services/web/lib/retrieve.ts`, `lib/normalize.ts`, `reports/eval.md` |
-| Hamouda | Collecte des documents | Sections 1.2 et 6.4 | `services/web/data/sources.json`, `scripts/scrape.ts`, `docs/iort-recipe.md` |
-| Youssef, Med Amine | Application web (en binôme) | Chapitre 4, section 6.5 | `services/web/README.md`, `app/page.tsx`, `app/api/chat/route.ts` |
+| Ahmed Yassine | Recherche documentaire (RAG) | Section 4.7, section 6.3 | `services/web/lib/retrieve.ts`, `services/web/lib/normalize.ts`, `services/web/reports/eval.md` |
+| Hamouda | Collecte des documents | Sections 1.2 et 6.4 | `services/web/data/sources.json` (les 76 pages ; les textes du JORT n'y sont pas), `services/web/scripts/scrape.ts`, `services/web/docs/iort-recipe.md` |
+| Youssef, Med Amine | Application web (en binôme) | Chapitre 4, section 6.5 | `services/web/README.md`, `services/web/app/page.tsx`, `services/web/app/api/chat/route.ts` |
 | Abdallah | Présentation et rapport | Section 6.6 | `ai_docs/01_end_to_end.md`, `README.md` |
-
-Le rapport n'est pas dans ce dépôt public. Demande à la personne de l'obtenir de Med Amine et de te donner le PDF.
 
 **Ce que le rapport attribue à chaque partie**
 - **Signes et voix :** points clés MediaPipe sur quatre jeux de données ; reconnaisseur BiGRU de 209 signes ; sept méthodes
   pour générer d'autres signeurs et leur test ; jeu Tn-TTS et modèle VoxCPM Derja.
 - **Recherche :** recherche par mots et par sens, fusion RRF, base Neon, traitement de l'arabizi, 22 questions de référence.
-- **Collecte :** pages officielles des quatre sources ; textes du JORT enregistrés à la main ; Idaraty exclu, car la copie est
-  interdite.
+- **Collecte :** pages officielles des quatre sources ; textes du JORT enregistrés à la main, car le site
+  fonctionne par session et ses adresses ne peuvent pas être rouvertes ; Idaraty exclu, car la copie est interdite sans
+  permission.
 - **Application :** interface de conversation avec citations, intégration de Gemini et de l'outil de recherche, prototype
   signes et voix, déploiement.
 - **Présentation et rapport :** diaporama final, rédaction et mise en forme du rapport.
@@ -80,7 +82,8 @@ Phrases courtes, faciles à dire. Environ 130 mots par minute.
 | 0:30 – 1:15 | La conception, la réalisation, les résultats |
 | 1:15 – 2:00 | Sa contribution : réponses de l'étape 4 |
 
-**Vidéo 2 : le projet, 5 minutes (environ 500 mots, la démonstration prend du temps).** À l'écran : l'application.
+**Vidéo 2 : le projet, 5 minutes (environ 500 mots, la démonstration prend du temps).** À l'écran : l'application, et le schéma
+« How it works » du [README](../../README.md) sur GitHub pour le modèle conceptuel.
 
 | Temps | Contenu |
 |---|---|
