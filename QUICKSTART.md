@@ -17,8 +17,7 @@ Then open http://localhost:3000 and keep the terminal open. Next time, only `npm
 The work is on the branch `web/sign-voice`; `main` is not changed. `npm run team` creates `.env.local`, which makes the
 answers come from our deployed app, so you need the internet.
 
-**Voice needs the deployed app to have this version.** If Voice shows an error, it has not been updated yet: tell
-Med Amine. Text and Sign work either way.
+**Cannot install?** https://derja-e-access.vercel.app is the same version, with the three modes.
 
 ## Try the three modes
 
