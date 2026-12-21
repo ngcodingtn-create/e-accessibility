@@ -10,12 +10,13 @@ export async function record(onLevel?: (level: number) => void): Promise<{ stop:
   recorder.ondataavailable = (e) => chunks.push(e.data);
 
   const context = new AudioContext();
+  void context.resume();
   const meter = context.createAnalyser();
   meter.fftSize = 1024;
   context.createMediaStreamSource(stream).connect(meter);
   const wave = new Float32Array(meter.fftSize);
   const started = performance.now();
-  let floor = 1;
+  let floor = 0.01; // background noise; starts low so that talking right away is not taken for noise
   let spoke = false;
   let lastLoud = started;
   let cancelled = false;
@@ -25,8 +26,8 @@ export async function record(onLevel?: (level: number) => void): Promise<{ stop:
     const level = Math.sqrt(wave.reduce((s, v) => s + v * v, 0) / wave.length);
     onLevel?.(level);
     const now = performance.now();
-    floor = Math.min(floor * 1.01, Math.max(level, 0.001));
-    if (level > Math.max(0.012, floor * 3)) {
+    floor = Math.min(0.015, floor * 1.01, Math.max(level, 0.001));
+    if (level > Math.max(0.006, floor * 3)) {
       spoke = true;
       lastLoud = now;
     }
@@ -38,7 +39,8 @@ export async function record(onLevel?: (level: number) => void): Promise<{ stop:
       clearInterval(timer);
       stream.getTracks().forEach((t) => t.stop());
       void context.close();
-      resolve(cancelled || !spoke ? null : new Blob(chunks, { type: recorder.mimeType }));
+      // Kept even when the meter heard nothing: a quiet microphone may still be understood.
+      resolve(cancelled || chunks.length === 0 ? null : new Blob(chunks, { type: recorder.mimeType }));
     };
   });
   recorder.start();
@@ -82,17 +84,23 @@ export async function transcribe(blob: Blob): Promise<string> {
   return ((await res.json()) as { text: string }).text;
 }
 
+async function fetchSpeech(text: string): Promise<string> {
+  // The service allows a limited number of requests a minute, so a refusal is worth waiting out.
+  for (const wait of [2000, 5000, 0]) {
+    const res = await fetch("/api/speak", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) });
+    if (res.ok) return URL.createObjectURL(await res.blob());
+    if (res.status !== 502 || !wait) break;
+    await new Promise((r) => setTimeout(r, wait));
+  }
+  throw new Error("speech not available");
+}
+
 const clips = new Map<string, Promise<string>>();
 /** Prepares a sentence; asking twice for the same one costs nothing. */
 export function prepareSpeech(text: string): Promise<string> {
   let clip = clips.get(text);
   if (!clip) {
-    clip = fetch("/api/speak", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) }).then(
-      async (res) => {
-        if (!res.ok) throw new Error(`speak ${res.status}`);
-        return URL.createObjectURL(await res.blob());
-      },
-    );
+    clip = fetchSpeech(text);
     clip.catch(() => clips.delete(text));
     clips.set(text, clip);
   }

@@ -190,14 +190,20 @@ export function VoicePanel({ onAsk, disabled, compact }: { onAsk: (q: string) =>
   );
 }
 
-/** Plain sentences to read aloud: Markdown marks and [n] citations removed. */
+/** Plain text to read aloud, without Markdown marks and [n] citations. Short sentences are grouped (≤ 180 characters). */
 export function sentencesOf(text: string): string[] {
   return text
     .replace(/\*\*|__|`/g, "")
     .replace(/\[\d+\]/g, "")
     .split(/(?<=[.!؟?:])\s+|\n+/)
     .map((s) => s.replace(/^[-•\d.)\s]+/, "").trim())
-    .filter((s) => s.length > 1);
+    .filter((s) => s.length > 1)
+    .reduce<string[]>((groups, s) => {
+      const last = groups[groups.length - 1];
+      if (last && last.length + s.length < 180) groups[groups.length - 1] = `${/[.!؟?:،]$/.test(last) ? last : `${last}.`} ${s}`;
+      else groups.push(s.slice(0, 600));
+      return groups;
+    }, []);
 }
 
 /** Reads an answer aloud sentence by sentence, with the sentence shown large. R repeat · → next · P pause. */

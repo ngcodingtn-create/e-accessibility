@@ -11,7 +11,7 @@ You need [Node.js 24](https://nodejs.org) and Chrome or Edge. No Python, no data
    npm install
    ```
 
-3. Create a file named `.env.local` in `services/web` with this single line:
+3. Create a file named `.env.local` in `services/web` with this single line (already there if you got the zip):
 
    ```
    API_BASE=https://derja-e-access.vercel.app
