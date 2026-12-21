@@ -50,7 +50,7 @@ export function ModeSwitch({ mode, onMode }: { mode: InputMode; onMode: (m: Inpu
           >
             <Svg d={ICON[m]} size={16} />
             <span>{label}</span>
-            <span dir="ltr" className={`text-[0.7rem] ${on ? "text-accent-ink/80" : "text-faint"}`}>
+            <span dir="ltr" className={`whitespace-nowrap text-[0.7rem] max-sm:sr-only ${on ? "text-accent-ink/80" : "text-faint"}`}>
               {hint}
             </span>
           </button>
