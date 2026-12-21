@@ -1,5 +1,6 @@
 # The project end to end: plan, what is built, how it runs
 
+Updated 21 Dec 2026: Voice and Sign now exist in the app, on the branch `web/sign-voice` (section 3).
 Written 20 Dec 2026 from three things read side by side:
 
 - the project site, https://ngcodingtn-create.github.io/e-accesibility/ (all 10 pages). It is a **progress review dated 30 Oct 2026** and has not been redeployed since;
@@ -83,15 +84,15 @@ The six risks on the site are: no LST data; three people for six axes; the LLM i
 
 ## 3. What is actually built (Dec 2026)
 
-There is **one running service**: `services/web`, a Next.js app that covers axis 01 and a first version of axes 02 and 03 for typed text. Nothing exists in the repo yet for speech, sign or the improvement loop. The TTS model exists only on Hugging Face.
+There is **one running service**: `services/web`, a Next.js app that covers axis 01 and a first version of axes 02 and 03 for typed text. The branch `web/sign-voice` adds Voice and Sign to it. Nothing exists yet for the improvement loop. The VoxCPM model exists only on Hugging Face.
 
 | Axis | Built? | Where | What exists |
 |---|---|---|---|
 | 01 Knowledge base | **Yes** | `services/web/lib/`, `scripts/` | Scraper, chunker, embeddings, Neon store, hybrid search, `/api/retrieve`, gold set and eval report |
 | 02 Derja LLM | **Partly** | `services/web/app/api/chat/route.ts` | Gemini with a `retrieve` tool and a strict "answer only from passages, cite every sentence, say when not found" prompt. No trained router, no sentence-level citation check, no human handoff |
 | 03 Text channel | **Partly** | `lib/normalize.ts`, `lib/glossary.ts`, `app/ui/` | Rule-based Arabizi→Arabic conversion for *search only*, a vocabulary glossary, and an RTL chat UI with numbered citations and light/dark themes. No ByT5 normalizer, no screen-reader testing recorded |
-| 04 Speech | TTS model only | Hugging Face | `Code-Quasar/voxcpm-tn` + `Code-Quasar/Tn-TTS`. No `services/tts`, no ASR |
-| 05 Sign | Outside the repo | Ayhem's working folder, see [sign/README.md](sign/README.md) | A real-time isolated-sign recognizer (209 LST signs from SooSL, one signer, not yet tested on other people) and a research study showing generated "other signers" do not replace real ones |
+| 04 Speech | **Partly** (branch) | `app/ui/audio.ts`, `app/api/transcribe`, `app/api/speak` | Gemini writes down the question and reads the answer aloud. The team's `Code-Quasar/voxcpm-tn` is on Hugging Face and not connected |
+| 05 Sign | **Partly** (branch) | `app/ui/sign.tsx`, `lib/sign/`, `services/sign/`, see [sign/README.md](sign/README.md) | In the browser: each person records their own signs and the app recognises them. Not measured on real webcams yet; no signing avatar. Also Ayhem's code: a real-time isolated-sign recognizer (209 LST signs from SooSL, one signer, not yet tested on other people) and a research study showing generated "other signers" do not replace real ones |
 | 06 Improvement loop | No | — | One offline retrieval eval (`npm run eval`) is the only measurement |
 
 The folders `services/rag`, `services/llm`, `services/asr` and `services/tts` that [00_project_overview.md](00_project_overview.md) lists **do not exist**. The Python RAG prototype planned in [rag/PLAN.md](rag/PLAN.md) was built instead as TypeScript inside `services/web`. `lib/retrieve.ts` and `lib/normalize.ts` say they are ports of it.

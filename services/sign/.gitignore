@@ -1,0 +1,12 @@
+# SooSL videos and anything trained on or derived from them stay on our own computers (CC BY-NC-ND 4.0).
+data/
+cache/
+models/
+reports/
+*.pt
+*.npz
+*.task
+*.mp4
+tts_cache/
+venv/
+__pycache__/

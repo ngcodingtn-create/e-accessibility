@@ -25,6 +25,7 @@ cd site && npm install && npm run dev   # http://localhost:3010
 ## Where to start
 
 - **Run the app on your computer:** [QUICKSTART.md](QUICKSTART.md).
+- **Team T06, what each of us does (videos, roles, assistant prompt):** [TEAM.md](TEAM.md).
 
 - **Humans and AI agents:** read [ai_docs/README.md](ai_docs/README.md) first.
 - **RAG agent:** follow [ai_docs/rag/AGENT_PROMPT.md](ai_docs/rag/AGENT_PROMPT.md).

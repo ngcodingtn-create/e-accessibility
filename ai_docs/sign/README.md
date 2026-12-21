@@ -157,7 +157,7 @@ Next steps, in the order the results support:
 
 ## 7. Before anything goes into the public repo
 
-- **SooSL videos** were downloaded from web.soosl.net. Their licence is not stated in the folder, so check SooSL's terms before redistributing any video or derived keypoints.
+- **SooSL videos** were downloaded from web.soosl.net. The dictionaries are CC BY-NC-ND 4.0 and their [terms](https://www.soosl.net/help/en/index.html?Termsofuse.html) (checked 21 Dec 2026) do not allow publishing them elsewhere without permission: no video, keypoints or model trained on them goes in this repo.
 - **ASL Citizen, Slovo and INCLUDE** each have their own licence and terms. Check them before publishing models trained on them.
 - The TunSL image set is CC0-1.0.
 - Recordings of new signers are **personal data**: consent first, and keep only keypoints (site decision D9, Organic Law 2004-63).

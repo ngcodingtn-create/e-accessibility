@@ -1,30 +1,24 @@
 # Run Derja e-Access on your computer
 
-You need [Node.js 24](https://nodejs.org) and Chrome or Edge. No Python, no database.
+You need [Git](https://git-scm.com), [Node.js 24](https://nodejs.org) and Chrome or Edge.
+No keys, no Python, no database. Your tasks and the video rules are in [TEAM.md](TEAM.md).
 
-## Start (no keys needed)
+## Start
 
-1. Unzip the project and open a terminal in `services/web`.
-2. Install (once):
+```
+git clone -b web/sign-voice https://github.com/ngcodingtn-create/e-accessibility.git
+cd e-accessibility/services/web
+npm install
+npm run team
+```
 
-   ```
-   npm install
-   ```
+Then open http://localhost:3000 and keep the terminal open. Next time, only `npm run team` is needed.
 
-3. Create a file named `.env.local` in `services/web` with this single line (already there if you got the zip):
+The work is on the branch `web/sign-voice`; `main` is not changed. `npm run team` creates `.env.local`, which makes the
+answers come from our deployed app, so you need the internet.
 
-   ```
-   API_BASE=https://derja-e-access.vercel.app
-   ```
-
-4. Start, then open http://localhost:3000
-
-   ```
-   npm run dev
-   ```
-
-The pages run on your computer and the answers come from our live site, so you need the internet.
-**Voice needs the live site to have this version.** Until it is deployed, Text and Sign work and Voice shows an error.
+**Voice needs the deployed app to have this version.** If Voice shows an error, it has not been updated yet: tell
+Med Amine. Text and Sign work either way.
 
 ## Try the three modes
 
@@ -41,18 +35,20 @@ The answer is read aloud.
 4. Sign them one by one, hands down between signs. When the app is not sure, it offers words to choose from.
 5. Click «كمّلت، أكتب السؤال», check the question, then send it.
 
-Your recorded signs stay in your browser. To use Ayhem's 209-sign model, open «الإشارات متاعي» and choose the file
-`tounes-sign-209.json`. Never publish or commit that file (SooSL licence).
+Your camera images never leave your browser, and your recorded signs stay in it.
 
 ## If something fails
 
 | Problem | Fix |
 |---|---|
+| `npm.ps1 cannot be loaded` (Windows PowerShell) | Use the Command Prompt (`cmd`) instead, or type `npm.cmd` in place of `npm` |
+| `git` or `npm` is not recognized | Install it, then open a **new** terminal |
+| `Missing script: team` | You are on `main`: run `git switch web/sign-voice` |
 | Camera or microphone blocked | Click the icon left of the address and allow it. Close Zoom, Meet or OBS if they hold the camera |
 | The camera does not start | Check the internet: the first start downloads about 25 MB |
 | A sign is not picked up | More light, step back, raise your hands clearly, then lower them |
-| Port 3000 is taken | `npm run dev -- -p 3001` |
-| The page opens but gives no answers | Check that `.env.local` is in `services/web`, then restart `npm run dev` |
+| Port 3000 is taken | `npm run team -- -p 3001` |
+| The page opens but gives no answers | Check the internet, delete `.env.local`, then run `npm run team` again |
 
 ## Run it fully on your own (with keys)
 
