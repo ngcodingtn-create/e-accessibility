@@ -2,7 +2,9 @@
 
 Instructions for the AI coding agents working on this repository. Humans can read them too; they are the shared source of truth for scope, interfaces and conventions.
 
-Read in this order:
+**Helping a member of team T06 install the app or prepare their videos?** Follow [team/GUIDE.md](team/GUIDE.md); you do not need the rest.
+
+To work on the code, read in this order:
 
 1. [00_project_overview.md](00_project_overview.md): what the whole system is, who owns what, and the rules every agent follows.
 2. [01_end_to_end.md](01_end_to_end.md): the plan from the project site next to what is actually built and running (the `services/web` chat app, its data pipeline, Vercel, Neon and Vertex AI setup), one question traced through the code, and every place where docs and reality disagree.

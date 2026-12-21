@@ -64,16 +64,11 @@ Pour les deux : écran partagé, webcam visible **en bas à gauche**, une seule 
 
 ## Le faire avec un assistant de code
 
-Ouvrez Claude Code (ou un autre assistant) dans un dossier vide et collez ceci, avec votre prénom :
+Ouvrez Claude Code (ou un autre assistant) dans un dossier vide et collez ceci, avec votre prénom. Il suit
+[ai_docs/team/GUIDE.md](ai_docs/team/GUIDE.md) avec vous, de l'installation aux deux textes. Aucun fichier `.env` ni clé à demander.
 
 ```text
 Je suis [PRÉNOM], de l'équipe T06.
 Clone la branche web/sign-voice de https://github.com/ngcodingtn-create/e-accessibility
-Lis AGENTS.md, QUICKSTART.md et TEAM.md.
-1. Installe et lance l'application (npm install puis npm run team dans services/web), puis vérifie qu'elle répond.
-2. Explique-moi simplement le projet, puis ma partie avec les fichiers qui la concernent.
-3. Demande-moi ce que j'ai fait moi-même, une question à la fois. N'invente rien.
-4. Écris mes deux textes en français, à lire à voix haute : 2 minutes (rapport) et 5 minutes (projet).
-5. Donne-moi les noms exacts de mes deux fichiers et la liste à vérifier avant d'enregistrer.
-Ne pousse rien sur GitHub et ne modifie pas main.
+puis lis ai_docs/team/GUIDE.md et suis-le avec moi, étape par étape.
 ```

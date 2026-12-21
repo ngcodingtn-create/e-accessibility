@@ -1,36 +1,80 @@
-# e-Accessibility for Tunisian government services
+# Derja e-Access
 
-College project. A citizen asks about an administrative procedure in Tunisian Derja, by **text** (Arabic script or Arabizi), **speech** or **Tunisian Sign Language**. The system:
+Ask about a Tunisian administrative procedure in **Derja**, Arabizi, Arabic or French, by **typing**, **signing** or
+**speaking**. The app searches copies of official pages and answers in the same language, with its sources.
 
-1. finds the official rule that is in force,
-2. answers in Derja and cites its source,
-3. replies in the same channel: accessible text, Derja speech (VoxCPM), or a signing avatar.
+**Try it: https://derja-e-access.vercel.app** (Chrome or Edge)
 
-## Team
+![Home page: choose text, sign or voice, then ask](docs/images/home.jpg)
 
-| Who | Workstream | Folder |
+| Text | Sign | Voice |
 |---|---|---|
-| Ayhem | Derja speech synthesis (VoxCPM) | `services/tts/` |
-| Belhaj | Knowledge base and retrieval (RAG) | `services/rag/` |
-| Med Amine | Derja LLM, Arabizi normalizer, speech recognition, sign channel, accessible UI, MLOps loop, integration | `services/llm/`, `services/asr/`, `services/web/` |
+| ![An answer with its official sources](docs/images/text.jpg) | ![Three signs recognised by the webcam](docs/images/sign.jpg) | ![The spoken question, to confirm](docs/images/voice.jpg) |
+| Every answer cites its sources | You record your own signs, then sign your question. A drawing replaces the camera image here | It reads your question back, then speaks the answer |
 
-## Project site
+## Run it on your computer
 
-**https://ngcodingtn-create.github.io/e-accessibility/**: architecture, the six axes of work and where each stands. The source is in `site/` (Next.js, static export). Every push to `main` that touches `site/` redeploys it.
+You need [Git](https://git-scm.com), [Node.js 24](https://nodejs.org) and Chrome or Edge.
 
-```bash
-cd site && npm install && npm run dev   # http://localhost:3010
+```
+git clone -b web/sign-voice https://github.com/ngcodingtn-create/e-accessibility.git
+cd e-accessibility/services/web
+npm install
+npm run team
 ```
 
-## Where to start
+Open http://localhost:3000. Details and common problems: [QUICKSTART.md](QUICKSTART.md).
 
-- **Run the app on your computer:** [QUICKSTART.md](QUICKSTART.md).
-- **Team T06, what each of us does (videos, roles, assistant prompt):** [TEAM.md](TEAM.md).
+**Do I need a `.env` file or a key?** No. `npm run team` writes `.env.local` for you with one line, the address of our
+deployed app, which does the searching and answering. Never share or commit real keys: this repository is public.
 
-- **Humans and AI agents:** read [ai_docs/README.md](ai_docs/README.md) first.
-- **RAG agent:** follow [ai_docs/rag/AGENT_PROMPT.md](ai_docs/rag/AGENT_PROMPT.md).
+## Team T06: start here
+
+| You want to | Open |
+|---|---|
+| Let an assistant do it with you, from install to finished videos | [ai_docs/team/GUIDE.md](ai_docs/team/GUIDE.md) |
+| See the video rules and your part | [TEAM.md](TEAM.md) |
+
+Paste this into Claude Code, or another coding assistant, in an empty folder:
+
+```text
+Je suis [PRÉNOM], de l'équipe T06.
+Clone la branche web/sign-voice de https://github.com/ngcodingtn-create/e-accessibility
+puis lis ai_docs/team/GUIDE.md et suis-le avec moi, étape par étape.
+```
+
+| Who | Part |
+|---|---|
+| Ayhem, Yassin | Sign language and voice |
+| Ahmed Yassine (Belhaj) | Search in the documents (RAG) |
+| Hamouda | Collecting the official documents |
+| Youssef, Med Amine | Web application |
+| Abdallah | Slides and report |
+
+## How it works
+
+1. **Question.** Typed, spoken (Gemini writes it down) or signed (MediaPipe reads the hands, in the browser).
+2. **Search.** 902 passages from 4 official sources, searched by words and by meaning, then merged.
+3. **Answer.** Gemini answers only from the passages found, cites them, and says when it does not know.
+
+On 19 test questions, the right procedure came first 84.2 % of the time and in the top three 94.7 %
+([evaluation](services/web/reports/eval.md)).
+
+**Limits.** It is a student project, not an official service. Sign mode recognises the signs you recorded, not the whole
+language, and has not been measured with real users. The voice is Google's: the team's own
+[VoxCPM Derja voice](https://huggingface.co/Code-Quasar/voxcpm-tn) is not connected yet.
+
+## What is in the repository
+
+| Folder | What |
+|---|---|
+| [services/web](services/web) | The app: pages, search, answers, voice, sign ([README](services/web/README.md)) |
+| [services/sign](services/sign) | The Python sign recognizer and the research on generated signers |
+| [ai_docs](ai_docs/README.md) | Documentation for people and coding assistants |
+| [site](site) | The [project site](https://ngcodingtn-create.github.io/e-accessibility/), a review from October 2026 |
 
 ## Working rules
 
-- `main` only receives reviewed pull requests. Each workstream works on its own branch (e.g. `rag/prototype`).
-- Never commit secrets, `.env` files or personal data.
+- `main` only receives reviewed pull requests. Work on your own branch.
+- Never commit keys, `.env.local`, videos of people, or SooSL videos and models trained on them
+  ([licence](https://www.soosl.net/help/en/index.html?Termsofuse.html)).

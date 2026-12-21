@@ -2,7 +2,9 @@
 
 Owner: **Ayhem**. Written 20 Dec 2026 from the code, logs and result files in Ayhem's working folder. On the team PC that folder is `Desktop/e-access/work ayhem/`, outside this repo. Paths below are relative to it. The scripts themselves still point at `/home/ayhem/Documents/Ayhem/ai/LST/` on Ayhem's Linux machine, where they were run (CUDA GPU with 6 GB).
 
-**Nothing of this is in the repo yet.** No `services/sign` exists. The data and model files total ≈ 3.7 GB, and some of the data cannot be published (see §7).
+**Update, 21 Dec 2026.** The source code is now in [`services/sign`](../../services/sign), and the app recognises signs that each person records. The final report adds a seventh method, a diffusion cloner: 24.4 % top-1 against 21.6 % for the baseline, still below one real extra signer (28.7 %). The results below are from before it.
+
+**The data and models are not in the repo.** The data and model files total ≈ 3.7 GB, and some of the data cannot be published (see §7).
 
 ## 1. Summary
 

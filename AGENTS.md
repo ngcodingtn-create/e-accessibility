@@ -1,7 +1,7 @@
 # For coding assistants
 
-You are probably helping one member of team T06 install the app and prepare two short videos. Their tasks are in
-[TEAM.md](TEAM.md), the install steps in [QUICKSTART.md](QUICKSTART.md), the project in [ai_docs/README.md](ai_docs/README.md).
+You are probably helping one member of team T06 install the app and prepare two short videos. In that case, **read
+[ai_docs/team/GUIDE.md](ai_docs/team/GUIDE.md) and follow it with them.** The rules are also in [TEAM.md](TEAM.md), the install steps in [QUICKSTART.md](QUICKSTART.md), the project in [ai_docs/README.md](ai_docs/README.md).
 
 - Work on the branch `web/sign-voice`. Never push to `main`; push nothing unless your user asks.
 - Setup: `npm install`, then `npm run team`, in `services/web`. No keys are needed. Do not ask for any.
